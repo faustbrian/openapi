@@ -1,0 +1,75 @@
+{
+    "name": "cline/openapi",
+    "description": "Standalone OpenAPI document builder for explicit PHP specifications.",
+    "license": "MIT",
+    "keywords": [
+        "openapi",
+        "php",
+        "schema"
+    ],
+    "authors": [
+        {
+            "name": "Brian Faust",
+            "email": "brian@cline.sh"
+        }
+    ],
+    "suggest": {
+        "laravel/framework": "Required to use the optional Laravel route discovery, validation, and artisan generator integration."
+    },
+    "require": {
+        "php": "^8.5.0"
+    },
+    "require-dev": {
+        "cline/coding-standard": "^3.3.0",
+        "orchestra/testbench": "^10.0",
+        "pestphp/pest": "^4.4.3",
+        "pestphp/pest-plugin-laravel": "^4.0.0",
+        "pestphp/pest-plugin-type-coverage": "^4.0.3",
+        "phpstan/phpstan": "^2.1.45",
+        "rector/rector": "^2.3.9",
+        "symfony/var-dumper": "^7.4.0 || ^8.0"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Cline\\OpenApi\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "ergebnis/composer-normalize": true,
+            "pestphp/pest-plugin": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Cline\\OpenApi\\Laravel\\OpenApiServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "lint": "vendor/bin/ecs check --fix",
+        "refactor": "rector",
+        "test": [
+            "@test:lint",
+            "@test:type-coverage",
+            "@test:unit",
+            "@test:types",
+            "@test:refactor"
+        ],
+        "test:lint": "vendor/bin/ecs check",
+        "test:refactor": "rector --dry-run",
+        "test:type-coverage": "pest --parallel --min=80 --type-coverage",
+        "test:types": "phpstan",
+        "test:unit": "pest --parallel"
+    },
+    "$schema": "https://getcomposer.org/schema.json"
+}
