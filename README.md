@@ -32,8 +32,8 @@ composer require laravel/framework
   relying on inferred annotations or reflection-heavy generation
 - **Standalone core**: No Laravel or framework dependency
 - **Optional Laravel adapter**: Bind endpoint specs to named Laravel routes,
-  validate controller request handlers, and generate documents with
-  `php artisan openapi:generate`
+  validate controller request handlers, scaffold explicit endpoint classes
+  from real routes, and generate documents with `php artisan openapi:generate`
 - **Versioned documents**: Build one explicit OpenAPI document per API version
 - **Typed builders**: Use fluent builders for info, servers, operations,
   parameters, schemas, callbacks, links, request bodies, responses, and more
@@ -50,6 +50,7 @@ composer require laravel/framework
 
 - [DOCS.md](DOCS.md) - Full in-depth usage guide
 - Includes standalone usage and optional Laravel integration
+- Includes the explicit Laravel scaffold workflow for large APIs
 
 ## Change log
 

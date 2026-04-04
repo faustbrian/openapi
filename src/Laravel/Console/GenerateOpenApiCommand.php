@@ -4,6 +4,7 @@ namespace Cline\OpenApi\Laravel\Console;
 
 use Cline\OpenApi\Contracts\ApiVersionSpecificationInterface;
 use Cline\OpenApi\Laravel\OpenApiGenerator;
+use Cline\OpenApi\Laravel\Scaffolding\RouteEndpointScaffolder;
 use Illuminate\Console\Command;
 use Override;
 
@@ -24,19 +25,30 @@ final class GenerateOpenApiCommand extends Command
     #[Override()]
     protected $signature = 'openapi:generate
         {version? : Configured version key to generate}
-        {--output= : Explicit output file path}';
+        {--output= : Explicit output file path}
+        {--sync : Refresh configured Laravel scaffold before generation}';
 
     #[Override()]
     protected $description = 'Generate OpenAPI documents from registered specification classes.';
 
     public function __construct(
         private readonly OpenApiGenerator $generator,
+        private readonly RouteEndpointScaffolder $scaffolder,
     ) {
         parent::__construct();
     }
 
     public function handle(): int
     {
+        if ($this->shouldSyncScaffold()) {
+            $generated = $this->scaffolder->generate();
+            $this->line(sprintf(
+                'Refreshed OpenAPI scaffold: %d endpoints, %d request schemas.',
+                $generated['endpoint_count'],
+                $generated['schema_count'],
+            ));
+        }
+
         $configuredVersions = config('openapi.versions', []);
 
         if (!is_array($configuredVersions) || $configuredVersions === []) {
@@ -114,5 +126,14 @@ final class GenerateOpenApiCommand extends Command
         }
 
         file_put_contents($path, $json);
+    }
+
+    private function shouldSyncScaffold(): bool
+    {
+        if ($this->option('sync') === true) {
+            return true;
+        }
+
+        return config('openapi.scaffold.sync_before_generate', false) === true;
     }
 }

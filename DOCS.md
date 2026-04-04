@@ -44,6 +44,8 @@ If Laravel is installed, you can additionally:
 
 - bind endpoint specs to named routes or controller actions
 - validate declared request handlers against controller signatures
+- scaffold explicit endpoint and schema registries from named routes and
+  `FormRequest` rules
 - generate configured documents with `php artisan openapi:generate`
 - keep the OpenAPI contract self-contained in specification classes instead of
   adding attributes to controllers
@@ -101,10 +103,91 @@ return [
         'customers' => App\OpenApi\CustomersApiVersion::class,
     ],
     'output_path' => base_path('openapi'),
+    'scaffold' => [
+        'sync_before_generate' => false,
+        'route_name_prefix' => 'api_',
+        'route_name_pattern' => '',
+        'output_path' => base_path('src/SharedKernel/Presentation/OpenApi/Generated'),
+        'base_namespace' => 'App\\SharedKernel\\Presentation\\OpenApi\\Generated',
+        'endpoint_namespace' => 'App\\SharedKernel\\Presentation\\OpenApi\\Generated\\Endpoints',
+        'endpoint_registry_class' => 'App\\SharedKernel\\Presentation\\OpenApi\\Generated\\GeneratedOpenApiEndpointRegistry',
+        'schema_registry_class' => 'App\\SharedKernel\\Presentation\\OpenApi\\Generated\\GeneratedOpenApiSchemaRegistry',
+        'request_content_type' => 'application/json',
+    ],
 ];
 ```
 
 Use `versions` as the authoritative list of generated documents.
+
+Use `scaffold` when you want the package to generate explicit endpoint classes
+and request schema registries from your route table.
+
+### Scaffold-first Laravel workflow
+
+For large APIs, the intended Laravel workflow is:
+
+1. keep one hand-written API version class
+2. let the package scaffold explicit endpoint classes from named routes
+3. let the package scaffold request schema registries from `FormRequest` rules
+4. generate the final OpenAPI document from those explicit classes
+
+This keeps the contract explicit without forcing hundreds of hand-written
+endpoint boilerplate classes on day one.
+
+The main commands are:
+
+```bash
+php artisan openapi:sync-scaffold
+php artisan openapi:generate
+php artisan openapi:generate customers --sync
+```
+
+`openapi:sync-scaffold` writes generated PHP classes into the
+configured scaffold namespace and path.
+
+`openapi:generate --sync` refreshes the scaffold first, then writes the
+configured OpenAPI JSON output.
+
+### Generated version specifications
+
+If you want a hand-written API version class backed by generated endpoint and
+schema registries, extend
+`Cline\OpenApi\Laravel\Scaffolding\AbstractGeneratedApiVersionSpecification`.
+
+```php
+<?php
+
+use Cline\OpenApi\Builders\ApiVersionBuilder;
+use Cline\OpenApi\Laravel\Scaffolding\AbstractGeneratedApiVersionSpecification;
+
+final class PublicApiVersion extends AbstractGeneratedApiVersionSpecification
+{
+    protected function configure(ApiVersionBuilder $version): ApiVersionBuilder
+    {
+        return $version
+            ->title('Public API')
+            ->version('2026-04');
+    }
+
+    protected function generatedEndpointRegistryClass(): string
+    {
+        return \App\SharedKernel\Presentation\OpenApi\Generated\GeneratedOpenApiEndpointRegistry::class;
+    }
+
+    protected function generatedSchemaRegistryClass(): string
+    {
+        return \App\SharedKernel\Presentation\OpenApi\Generated\GeneratedOpenApiSchemaRegistry::class;
+    }
+}
+```
+
+This pattern works well when you want:
+
+- one explicit version class under source control
+- generated endpoint definitions derived from real Laravel routes
+- generated request schema components derived from `FormRequest` rules
+- a clean place to layer shared auth, headers, tags, and servers above the
+  generated registry
 
 ### Route-bound endpoint specs
 
@@ -168,10 +251,40 @@ Override the output path for a single generation:
 php artisan openapi:generate customers --output=storage/app/customers.json
 ```
 
+Refresh the scaffold first during generation:
+
+```bash
+php artisan openapi:generate customers --sync
+```
+
 ### Laravel generator
 
 If you want the resolved Laravel route metadata in code, use
 `Cline\OpenApi\Laravel\OpenApiGenerator` instead of the standalone generator.
+
+### Laravel scaffold output
+
+The scaffold command generates:
+
+- one endpoint specification class per matching named route
+- one endpoint registry class implementing
+  `GeneratedEndpointRegistryInterface`
+- one schema registry class implementing
+  `GeneratedSchemaRegistryInterface`
+
+The route filters are controlled by:
+
+- `openapi.scaffold.route_name_prefix`
+- `openapi.scaffold.route_name_pattern`
+
+This lets you scope scaffold generation to your published API surface instead
+of every route in the application.
+
+Current schema extraction is intentionally conservative. It reads common
+`FormRequest` rules and converts them into explicit request body schemas and
+query parameter definitions. If an endpoint needs richer semantics, examples,
+descriptions, or custom media types, you can replace or extend the generated
+endpoint class with a hand-written one in your version spec.
 
 ## Core Concepts
 

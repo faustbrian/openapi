@@ -3,7 +3,11 @@
 namespace Cline\OpenApi\Laravel;
 
 use Cline\OpenApi\Laravel\Console\GenerateOpenApiCommand;
+use Cline\OpenApi\Laravel\Console\SyncScaffoldCommand;
 use Cline\OpenApi\Laravel\Routing\RouteBindingResolver;
+use Cline\OpenApi\Laravel\Scaffolding\FormRequestSchemaExtractor;
+use Cline\OpenApi\Laravel\Scaffolding\RouteEndpointScaffolder;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +35,20 @@ final class OpenApiServiceProvider extends ServiceProvider
 
             return new OpenApiGenerator($resolver);
         });
+
+        $this->app->singleton(FormRequestSchemaExtractor::class);
+        $this->app->singleton(static function (Application $app): RouteEndpointScaffolder {
+            /** @var Router $router */
+            $router = $app->make(Router::class);
+
+            /** @var Repository $config */
+            $config = $app->make(Repository::class);
+
+            /** @var FormRequestSchemaExtractor $extractor */
+            $extractor = $app->make(FormRequestSchemaExtractor::class);
+
+            return new RouteEndpointScaffolder($router, $config, $extractor);
+        });
     }
 
     public function boot(): void
@@ -45,6 +63,7 @@ final class OpenApiServiceProvider extends ServiceProvider
 
         $this->commands([
             GenerateOpenApiCommand::class,
+            SyncScaffoldCommand::class,
         ]);
     }
 }
