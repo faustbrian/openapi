@@ -7,6 +7,7 @@ use Cline\OpenApi\OpenApi;
 use Tests\Fixtures\Specifications\BrokenReferenceVersion;
 use Tests\Fixtures\Specifications\DuplicateOperationIdVersion;
 use Tests\Fixtures\Specifications\FullSpecVersion;
+use Tests\Fixtures\Specifications\ResourceSchemaVersion;
 use Tests\Fixtures\Specifications\Route53ApiVersion;
 use Tests\Fixtures\Specifications\TypedFullSpecVersion;
 use Tests\Fixtures\Specifications\TypedMetadataVersion;
@@ -116,6 +117,98 @@ describe('document generation', function (): void {
 
         expect($json)->toContain('"openapi": "3.1.0"');
         expect($json)->toContain('"Route53 API"');
+    });
+
+    it('registers reusable model resource schemas as first-class components', function (): void {
+        $document = OpenApi::generator()->generate(ResourceSchemaVersion::class)->toArray();
+        $components = is_array($document['components'] ?? null) ? $document['components'] : [];
+        $schemas = is_array($components['schemas'] ?? null) ? $components['schemas'] : [];
+        $paths = is_array($document['paths'] ?? null) ? $document['paths'] : [];
+        $customersPath = is_array($paths['/customers'] ?? null) ? $paths['/customers'] : [];
+        $getOperation = is_array($customersPath['get'] ?? null) ? $customersPath['get'] : [];
+        $responses = is_array($getOperation['responses'] ?? null) ? $getOperation['responses'] : [];
+        $customerResource = is_array($schemas['CustomerResource'] ?? null) ? $schemas['CustomerResource'] : [];
+        $customerResourceProperties = is_array($customerResource['properties'] ?? null) ? $customerResource['properties'] : [];
+        $customerDocument = is_array($schemas['CustomerDocument'] ?? null) ? $schemas['CustomerDocument'] : [];
+        $customerDocumentProperties = is_array($customerDocument['properties'] ?? null) ? $customerDocument['properties'] : [];
+        $customerCollectionDocument = is_array($schemas['CustomerCollectionDocument'] ?? null)
+            ? $schemas['CustomerCollectionDocument']
+            : [];
+        $customerCollectionDocumentProperties = is_array($customerCollectionDocument['properties'] ?? null)
+            ? $customerCollectionDocument['properties']
+            : [];
+        $response200 = is_array($responses['200'] ?? null) ? $responses['200'] : [];
+        $response200Content = is_array($response200['content'] ?? null) ? $response200['content'] : [];
+        $response200Json = is_array($response200Content['application/json'] ?? null)
+            ? $response200Content['application/json']
+            : [];
+        $response206 = is_array($responses['206'] ?? null) ? $responses['206'] : [];
+        $response206Content = is_array($response206['content'] ?? null) ? $response206['content'] : [];
+        $response206Json = is_array($response206Content['application/json'] ?? null)
+            ? $response206Content['application/json']
+            : [];
+        $response207 = is_array($responses['207'] ?? null) ? $responses['207'] : [];
+        $response207Content = is_array($response207['content'] ?? null) ? $response207['content'] : [];
+        $response207Json = is_array($response207Content['application/json'] ?? null)
+            ? $response207Content['application/json']
+            : [];
+
+        expect($schemas)->toHaveKeys([
+            'Customer',
+            'CustomerCollection',
+            'CustomerResource',
+            'CustomerDocument',
+            'CustomerCollectionDocument',
+        ]);
+
+        expect($schemas['Customer'] ?? null)->toMatchArray([
+            'type' => 'object',
+            'required' => ['id', 'name', 'email'],
+        ]);
+
+        expect($schemas['CustomerCollection'] ?? null)->toMatchArray([
+            'type' => 'array',
+            'items' => [
+                '$ref' => '#/components/schemas/Customer',
+            ],
+        ]);
+
+        expect($customerResource)->toMatchArray([
+            'type' => 'object',
+            'required' => ['type', 'id', 'attributes'],
+        ]);
+        expect($customerResourceProperties['attributes'] ?? null)->toBe([
+            '$ref' => '#/components/schemas/Customer',
+        ]);
+
+        expect($customerDocument)->toMatchArray([
+            'type' => 'object',
+            'required' => ['data', 'meta'],
+        ]);
+        expect($customerDocumentProperties['data'] ?? null)->toBe([
+            '$ref' => '#/components/schemas/CustomerResource',
+        ]);
+
+        expect($customerCollectionDocument)->toMatchArray([
+            'type' => 'object',
+            'required' => ['data', 'meta'],
+        ]);
+        expect($customerCollectionDocumentProperties['data'] ?? null)->toBe([
+            'type' => 'array',
+            'items' => [
+                '$ref' => '#/components/schemas/CustomerResource',
+            ],
+        ]);
+
+        expect($response200Json['schema'] ?? null)->toBe([
+            '$ref' => '#/components/schemas/CustomerCollectionDocument',
+        ]);
+        expect($response206Json['schema'] ?? null)->toBe([
+            '$ref' => '#/components/schemas/CustomerCollection',
+        ]);
+        expect($response207Json['schema'] ?? null)->toBe([
+            '$ref' => '#/components/schemas/CustomerDocument',
+        ]);
     });
 
     it('preserves arbitrary full-spec openapi structures through merge hooks', function (): void {

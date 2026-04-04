@@ -4,9 +4,11 @@ namespace Cline\OpenApi;
 
 use Cline\OpenApi\Builders\ApiVersionBuilder;
 use Cline\OpenApi\Builders\EndpointBuilder;
+use Cline\OpenApi\Builders\ResourceSchemaBuilder;
 use Cline\OpenApi\Builders\SchemaBuilder;
 use Cline\OpenApi\Contracts\ApiVersionSpecificationInterface;
 use Cline\OpenApi\Contracts\EndpointSpecificationInterface;
+use Cline\OpenApi\Contracts\ResourceSchemaSpecificationInterface;
 use Cline\OpenApi\Contracts\SchemaSpecificationInterface;
 use Cline\OpenApi\Exceptions\DuplicateOperationIdException;
 use Cline\OpenApi\Exceptions\UnresolvedReferenceException;
@@ -64,6 +66,18 @@ final class Generator
         foreach ($versionBuilder->schemas() as $schemaSpecification) {
             $schema = $this->resolveSchema($schemaSpecification);
             $components['schemas'][$schema->name()] = $schema->describe(SchemaBuilder::make())->toArray();
+        }
+
+        foreach ($versionBuilder->resources() as $resourceSpecification) {
+            $resource = $this->resolveResource($resourceSpecification);
+            $resourceBuilder = $resource->describe(
+                new ResourceSchemaBuilder($resource->name()),
+            );
+
+            $components['schemas'] = array_replace(
+                $components['schemas'],
+                $resourceBuilder->generatedComponents()->schemas,
+            );
         }
 
         /** @var array<string, mixed> $mergedComponents */
@@ -172,6 +186,21 @@ final class Generator
         }
 
         return new $schema();
+    }
+
+    /**
+     * Resolve a resource schema specification from a class-string or an existing instance.
+     *
+     * @param class-string<ResourceSchemaSpecificationInterface>|ResourceSchemaSpecificationInterface $resource
+     */
+    private function resolveResource(
+        string|ResourceSchemaSpecificationInterface $resource,
+    ): ResourceSchemaSpecificationInterface {
+        if ($resource instanceof ResourceSchemaSpecificationInterface) {
+            return $resource;
+        }
+
+        return new $resource();
     }
 
     /**

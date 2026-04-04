@@ -19,6 +19,7 @@ use Cline\OpenApi\Builders\OperationBuilder;
 use Cline\OpenApi\Builders\ParameterBuilder;
 use Cline\OpenApi\Builders\PathItemBuilder;
 use Cline\OpenApi\Builders\RequestBodyBuilder;
+use Cline\OpenApi\Builders\ResourceSchemaBuilder;
 use Cline\OpenApi\Builders\ResponseBuilder;
 use Cline\OpenApi\Builders\SchemaBuilder;
 use Cline\OpenApi\Builders\SecurityRequirementBuilder;
@@ -60,6 +61,16 @@ final class OpenApi
     public static function schema(): SchemaBuilder
     {
         return SchemaBuilder::make();
+    }
+
+    /**
+     * Create a new reusable API resource/model schema builder.
+     *
+     * @param string $name Primary schema component name for the resource.
+     */
+    public static function resourceSchema(string $name): ResourceSchemaBuilder
+    {
+        return new ResourceSchemaBuilder($name);
     }
 
     /**

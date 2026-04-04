@@ -65,12 +65,6 @@ it('writes generated documents through the artisan command', function (): void {
 });
 
 it('scaffolds explicit endpoint and schema classes from laravel routes', function (): void {
-    $generatedPath = generatedOpenApiPath();
-
-    if (is_dir($generatedPath)) {
-        exec('rm -rf '.escapeshellarg($generatedPath));
-    }
-
     Artisan::call('openapi:sync-scaffold');
 
     $endpointFile = generatedOpenApiPath('OpenApi/Endpoints/ApiCustomersCreateOpenApiEndpointSpecification.php');
@@ -91,12 +85,6 @@ it('scaffolds explicit endpoint and schema classes from laravel routes', functio
 });
 
 it('can generate a document from scaffolded registries', function (): void {
-    $generatedPath = generatedOpenApiPath();
-
-    if (is_dir($generatedPath)) {
-        exec('rm -rf '.escapeshellarg($generatedPath));
-    }
-
     Artisan::call('openapi:sync-scaffold');
 
     $document = resolve(OpenApiGenerator::class)

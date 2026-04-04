@@ -330,6 +330,18 @@ This is a reusable named schema component.
 Use it when you want a dedicated schema class with a stable component name,
 especially for large APIs with shared resource shapes.
 
+### ResourceSchemaSpecificationInterface
+
+This is a reusable API resource/model schema abstraction.
+
+Use it when one public API shape should be defined once and then emit related
+derived schemas with it, such as:
+
+- the base resource schema
+- an array collection of that schema
+- JSON:API resource wrappers
+- JSON:API item and collection documents
+
 ## Quick Start
 
 The smallest useful flow is:
@@ -623,6 +635,60 @@ Register it on the document:
 $version->schema(UserSchema::class);
 ```
 
+## Reusable Resource Schema Specifications
+
+Implement `Cline\OpenApi\Contracts\ResourceSchemaSpecificationInterface` when a
+single API-facing model shape should own more than one reusable schema
+component.
+
+```php
+use Cline\OpenApi\Builders\ResourceSchemaBuilder;
+use Cline\OpenApi\Builders\SchemaBuilder;
+use Cline\OpenApi\Contracts\ResourceSchemaSpecificationInterface;
+use Cline\OpenApi\OpenApi;
+
+final class CustomerResourceSchema implements ResourceSchemaSpecificationInterface
+{
+    public function name(): string
+    {
+        return 'Customer';
+    }
+
+    public function describe(ResourceSchemaBuilder $resource): ResourceSchemaBuilder
+    {
+        return $resource
+            ->schema(
+                OpenApi::schema()
+                    ->object()
+                    ->required('id', 'name', 'email')
+                    ->property('id', SchemaBuilder::make()->string())
+                    ->property('name', SchemaBuilder::make()->string())
+                    ->property('email', SchemaBuilder::make()->string()->format('email')),
+            )
+            ->collection()
+            ->jsonApi('customers');
+    }
+}
+```
+
+Register it on the document:
+
+```php
+$version->resource(CustomerResourceSchema::class);
+```
+
+That single resource specification will register:
+
+- `Customer`
+- `CustomerCollection`
+- `CustomerResource`
+- `CustomerDocument`
+- `CustomerCollectionDocument`
+
+This is the preferred abstraction for Eloquent-backed public API resources:
+define the external contract once, then reference it from endpoint specs with
+`OpenApi::ref(...)` instead of rebuilding those shapes inline.
+
 ## The OpenApi Facade
 
 The main entrypoint is `Cline\OpenApi\OpenApi`.
@@ -631,6 +697,7 @@ Factory methods currently include:
 
 - `generator()`
 - `schema()`
+- `resourceSchema(string $name)`
 - `response(string $description)`
 - `info()`
 - `contact()`
@@ -697,6 +764,17 @@ Use for the root `info` object.
 - `default(...)`
 - `enum(...)`
 - `description(...)`
+
+### ApiVersionBuilder Additions Worth Knowing
+
+- `schema(string|SchemaSpecificationInterface $schema)`
+- `resource(string|ResourceSchemaSpecificationInterface $resource)`
+- `endpoint(string|EndpointSpecificationInterface $endpoint)`
+- `schemaComponent(string $name, SchemaBuilder $schema)`
+- `responseComponent(string $name, ResponseBuilder $response)`
+
+`resource(...)` is the preferred registration path when you have a reusable
+public API model shape that should emit multiple related components.
 
 ### SecuritySchemeBuilder
 

@@ -39,6 +39,8 @@ composer require laravel/framework
   parameters, schemas, callbacks, links, request bodies, responses, and more
 - **Reusable components**: Register schemas, parameters, request bodies,
   responses, callbacks, examples, and links as named components
+- **Reusable resource contracts**: Define model-like API shapes once and emit
+  related collection or JSON:API wrapper schemas from a single resource spec
 - **JSON:API helpers**: Generate JSON:API collection contracts without coupling
   the core package to a framework
 - **Escape hatches**: Use `merge(...)`, `component(...)`, and `extension(...)`

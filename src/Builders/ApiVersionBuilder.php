@@ -3,6 +3,7 @@
 namespace Cline\OpenApi\Builders;
 
 use Cline\OpenApi\Contracts\EndpointSpecificationInterface;
+use Cline\OpenApi\Contracts\ResourceSchemaSpecificationInterface;
 use Cline\OpenApi\Contracts\SchemaSpecificationInterface;
 
 use function array_replace_recursive;
@@ -70,6 +71,13 @@ final class ApiVersionBuilder
      * @var list<class-string<SchemaSpecificationInterface>|SchemaSpecificationInterface>
      */
     private array $schemas = [];
+
+    /**
+     * Reusable API resource/model schema specifications to resolve and register under `components.schemas`.
+     *
+     * @var list<class-string<ResourceSchemaSpecificationInterface>|ResourceSchemaSpecificationInterface>
+     */
+    private array $resources = [];
 
     /**
      * Endpoint specifications to resolve and include as path operations.
@@ -237,6 +245,21 @@ final class ApiVersionBuilder
     public function schema(string|SchemaSpecificationInterface $schema): self
     {
         $this->schemas[] = $schema;
+
+        return $this;
+    }
+
+    /**
+     * Register a reusable API resource/model schema specification.
+     *
+     * Resource schema specifications can emit the primary resource schema and additional related components, such as
+     * collection schemas or JSON:API document wrappers.
+     *
+     * @param class-string<ResourceSchemaSpecificationInterface>|ResourceSchemaSpecificationInterface $resource
+     */
+    public function resource(string|ResourceSchemaSpecificationInterface $resource): self
+    {
+        $this->resources[] = $resource;
 
         return $this;
     }
@@ -495,6 +518,16 @@ final class ApiVersionBuilder
     public function schemas(): array
     {
         return $this->schemas;
+    }
+
+    /**
+     * Return the registered resource schema specifications.
+     *
+     * @return list<class-string<ResourceSchemaSpecificationInterface>|ResourceSchemaSpecificationInterface>
+     */
+    public function resources(): array
+    {
+        return $this->resources;
     }
 
     /**
