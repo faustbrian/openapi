@@ -15,6 +15,11 @@ final class TypedPathItemsEndpoint implements EndpointSpecificationInterface
             ->operationId('showTypedPathItem')
             ->method('GET')
             ->path('/typed-path-items/{user}')
+            ->parameterObject(
+                OpenApi::parameter('user', ParameterLocation::Path)
+                    ->description('Typed path item identifier.')
+                    ->schema(OpenApi::schema()->string()),
+            )
             ->callback(
                 'userChanged',
                 OpenApi::callback()->pathItem(

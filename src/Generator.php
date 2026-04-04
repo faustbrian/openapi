@@ -12,13 +12,13 @@ use Cline\OpenApi\Contracts\ResourceSchemaSpecificationInterface;
 use Cline\OpenApi\Contracts\SchemaSpecificationInterface;
 use Cline\OpenApi\Exceptions\DuplicateOperationIdException;
 use Cline\OpenApi\Exceptions\UnresolvedReferenceException;
+use Cline\OpenApi\Support\DocumentValidator;
 
 use function array_key_exists;
 use function array_replace;
 use function array_replace_recursive;
 use function is_array;
 use function is_string;
-use function preg_match;
 
 /**
  * Assembles a complete OpenAPI 3.1 document from a version specification.
@@ -29,9 +29,15 @@ use function preg_match;
  * Document}.
  *
  * ```php $document = (new Generator())->generate(CustomersApiV1::class); echo $document->toJson(); ```
+ *
+ * @psalm-immutable
  */
-final class Generator
+final readonly class Generator
 {
+    public function __construct(
+        private DocumentValidator $validator = new DocumentValidator(),
+    ) {}
+
     /**
      * Generate a complete OpenAPI document from the given version specification.
      *
@@ -141,7 +147,7 @@ final class Generator
         $mergedDocument = array_replace_recursive($document, $versionBuilder->extra());
         $document = $mergedDocument;
 
-        $this->assertReferencesResolved($document);
+        $this->validator->validate($document);
 
         return new Document($document);
     }
@@ -201,64 +207,5 @@ final class Generator
         }
 
         return new $resource();
-    }
-
-    /**
-     * Assert that every `$ref` pointer in the document resolves to a declared component.
-     *
-     * Collects all `$ref` values recursively and validates each against the `components` section. Only internal
-     * `#/components/{type}/{name}` references are supported; external or relative references throw immediately.
-     *
-     * @param  array<string, mixed>         $document Fully assembled document array.
-     * @throws UnresolvedReferenceException If any reference cannot be resolved.
-     */
-    private function assertReferencesResolved(array $document): void
-    {
-        $references = [];
-        $this->collectReferences($document, $references);
-
-        foreach ($references as $reference) {
-            if (!preg_match('~^#/components/([^/]+)/([^/]+)$~', $reference, $matches)) {
-                throw UnresolvedReferenceException::forReference($reference);
-            }
-
-            $componentType = $matches[1];
-            $componentName = $matches[2];
-
-            $components = $document['components'] ?? null;
-
-            if (!is_array($components)) {
-                throw UnresolvedReferenceException::forReference($reference);
-            }
-
-            $componentGroup = $components[$componentType] ?? null;
-
-            if (!is_array($componentGroup) || !array_key_exists($componentName, $componentGroup)) {
-                throw UnresolvedReferenceException::forReference($reference);
-            }
-        }
-    }
-
-    /**
-     * Recursively collect all `$ref` string values from a document node.
-     *
-     * @param array<mixed>       $node       Current document node to traverse.
-     * @param array<int, string> $references Accumulator populated with found `$ref` values.
-     */
-    private function collectReferences(array $node, array &$references): void
-    {
-        foreach ($node as $key => $value) {
-            if ($key === '$ref' && is_string($value)) {
-                $references[] = $value;
-
-                continue;
-            }
-
-            if (!is_array($value)) {
-                continue;
-            }
-
-            $this->collectReferences($value, $references);
-        }
     }
 }

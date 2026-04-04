@@ -32,7 +32,8 @@ final readonly class Reference
      */
     public function __construct(
         public string $name,
-        public string $componentType = 'schemas',
+        public ?string $componentType = 'schemas',
+        public bool $raw = false,
     ) {}
 
     /**
@@ -45,6 +46,10 @@ final readonly class Reference
      */
     public function toArray(): array
     {
+        if ($this->raw || $this->componentType === null) {
+            return ['$ref' => $this->name];
+        }
+
         return ['$ref' => sprintf('#/components/%s/%s', $this->componentType, $this->name)];
     }
 }

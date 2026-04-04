@@ -1,7 +1,13 @@
 <?php declare(strict_types=1);
 
+use Cline\OpenApi\Builders\ApiVersionBuilder;
+use Cline\OpenApi\Builders\EndpointBuilder;
+use Cline\OpenApi\Contracts\ApiVersionSpecificationInterface;
+use Cline\OpenApi\Contracts\EndpointSpecificationInterface;
 use Cline\OpenApi\Document;
+use Cline\OpenApi\Enums\ParameterLocation;
 use Cline\OpenApi\Exceptions\DuplicateOperationIdException;
+use Cline\OpenApi\Exceptions\InvalidOpenApiDocumentException;
 use Cline\OpenApi\Exceptions\UnresolvedReferenceException;
 use Cline\OpenApi\OpenApi;
 use Tests\Fixtures\Specifications\BrokenReferenceVersion;
@@ -117,6 +123,137 @@ describe('document generation', function (): void {
 
         expect($json)->toContain('"openapi": "3.1.0"');
         expect($json)->toContain('"Route53 API"');
+    });
+
+    it('supports external refs and common API helper builders', function (): void {
+        $version = new class() implements ApiVersionSpecificationInterface
+        {
+            public function describe(ApiVersionBuilder $version): ApiVersionBuilder
+            {
+                $articleIdentifier = OpenApi::relationships()->resourceIdentifier('articles');
+                $relationshipSchema = OpenApi::relationships()->toMany($articleIdentifier);
+                $pagination = OpenApi::pagination();
+
+                $endpoint = new class() implements EndpointSpecificationInterface
+                {
+                    public function describe(EndpointBuilder $endpoint): EndpointBuilder
+                    {
+                        $pagination = OpenApi::pagination();
+                        $queryParameters = OpenApi::queryParameters();
+
+                        return $endpoint
+                            ->method('get')
+                            ->path('/articles/{article}/relationships/comments')
+                            ->operationId('listArticleCommentsRelationship')
+                            ->parameterObject(
+                                OpenApi::parameter('article', ParameterLocation::Path)
+                                    ->schema(OpenApi::schema()->string()),
+                            )
+                            ->parameterObject($queryParameters->include(['author', 'comments']))
+                            ->parameterObject($queryParameters->sort(['createdAt', 'title']))
+                            ->parameterObject(
+                                $queryParameters->filter(
+                                    OpenApi::schema()
+                                        ->object()
+                                        ->property('status', OpenApi::schema()->string())
+                                        ->property('author', OpenApi::schema()->string()),
+                                ),
+                            )
+                            ->parameterObject($pagination->pageNumberParameter())
+                            ->parameterObject($pagination->pageSizeParameter(maximum: 100))
+                            ->response(
+                                '200',
+                                OpenApi::response('Relationship collection')
+                                    ->jsonContent(
+                                        OpenApi::reference(
+                                            'https://example.com/schemas/articles.json#/ArticleCommentRelationshipDocument',
+                                        ),
+                                    ),
+                            );
+                    }
+                };
+
+                return $version
+                    ->title('Common API Patterns')
+                    ->version('1.0.0')
+                    ->schemaComponent('ArticleCommentRelationship', $relationshipSchema)
+                    ->schemaComponent('PaginationLinks', $pagination->linksSchema())
+                    ->schemaComponent('PaginationMeta', $pagination->metaSchema())
+                    ->endpoint($endpoint);
+            }
+        };
+
+        $document = OpenApi::generator()->generate($version)->toArray();
+        $components = is_array($document['components'] ?? null) ? $document['components'] : [];
+        $schemas = is_array($components['schemas'] ?? null) ? $components['schemas'] : [];
+        $paths = is_array($document['paths'] ?? null) ? $document['paths'] : [];
+        $relationshipPath = is_array($paths['/articles/{article}/relationships/comments'] ?? null)
+            ? $paths['/articles/{article}/relationships/comments']
+            : [];
+        $getOperation = is_array($relationshipPath['get'] ?? null) ? $relationshipPath['get'] : [];
+        $parameters = is_array($getOperation['parameters'] ?? null) ? $getOperation['parameters'] : [];
+        $responses = is_array($getOperation['responses'] ?? null) ? $getOperation['responses'] : [];
+        $response200 = is_array($responses['200'] ?? null) ? $responses['200'] : [];
+        $response200Content = is_array($response200['content'] ?? null) ? $response200['content'] : [];
+        $response200Json = is_array($response200Content['application/json'] ?? null)
+            ? $response200Content['application/json']
+            : [];
+        $filterParameter = is_array($parameters[3] ?? null) ? $parameters[3] : [];
+        $filterContent = is_array($filterParameter['content'] ?? null) ? $filterParameter['content'] : [];
+        $filterJson = is_array($filterContent['application/json'] ?? null) ? $filterContent['application/json'] : [];
+        $paginationLinks = is_array($schemas['PaginationLinks'] ?? null) ? $schemas['PaginationLinks'] : [];
+        $paginationLinksProperties = is_array($paginationLinks['properties'] ?? null) ? $paginationLinks['properties'] : [];
+        $paginationLinksFirst = is_array($paginationLinksProperties['first'] ?? null) ? $paginationLinksProperties['first'] : [];
+        $paginationMeta = is_array($schemas['PaginationMeta'] ?? null) ? $schemas['PaginationMeta'] : [];
+        $paginationMetaProperties = is_array($paginationMeta['properties'] ?? null) ? $paginationMeta['properties'] : [];
+        $paginationMetaCurrentPage = is_array($paginationMetaProperties['currentPage'] ?? null)
+            ? $paginationMetaProperties['currentPage']
+            : [];
+        $relationship = is_array($schemas['ArticleCommentRelationship'] ?? null) ? $schemas['ArticleCommentRelationship'] : [];
+
+        expect($response200Json['schema'] ?? null)->toBe([
+            '$ref' => 'https://example.com/schemas/articles.json#/ArticleCommentRelationshipDocument',
+        ]);
+
+        expect($parameters[1] ?? null)->toMatchArray([
+            'name' => 'include',
+            'in' => 'query',
+        ]);
+
+        expect($parameters[2] ?? null)->toMatchArray([
+            'name' => 'sort',
+            'in' => 'query',
+        ]);
+
+        expect($filterParameter)->toMatchArray([
+            'name' => 'filter',
+            'in' => 'query',
+        ]);
+
+        expect($filterJson['schema'] ?? null)->toMatchArray([
+            'type' => 'object',
+        ]);
+
+        expect($paginationLinks)->toMatchArray([
+            'type' => 'object',
+        ]);
+        expect($paginationLinksFirst)->toMatchArray([
+            'type' => ['string', 'null'],
+            'format' => 'uri',
+        ]);
+
+        expect($paginationMeta)->toMatchArray([
+            'type' => 'object',
+        ]);
+        expect($paginationMetaCurrentPage)->toMatchArray([
+            'type' => 'integer',
+            'minimum' => 1,
+        ]);
+
+        expect($relationship)->toMatchArray([
+            'type' => 'object',
+            'required' => ['data'],
+        ]);
     });
 
     it('registers reusable model resource schemas as first-class components', function (): void {
@@ -1004,5 +1141,91 @@ describe('document generation', function (): void {
     it('fails when a component reference cannot be resolved', function (): void {
         expect(fn (): Document => OpenApi::generator()->generate(BrokenReferenceVersion::class))
             ->toThrow(UnresolvedReferenceException::class);
+    });
+
+    it('fails when operations do not declare responses', function (): void {
+        $version = new class() implements ApiVersionSpecificationInterface
+        {
+            public function describe(ApiVersionBuilder $version): ApiVersionBuilder
+            {
+                $endpoint = new class() implements EndpointSpecificationInterface
+                {
+                    public function describe(EndpointBuilder $endpoint): EndpointBuilder
+                    {
+                        return $endpoint
+                            ->method('get')
+                            ->path('/invalid')
+                            ->operationId('invalidEndpointWithoutResponses');
+                    }
+                };
+
+                return $version
+                    ->title('Invalid API')
+                    ->version('1.0.0')
+                    ->endpoint($endpoint);
+            }
+        };
+
+        expect(fn (): Document => OpenApi::generator()->generate($version))
+            ->toThrow(InvalidOpenApiDocumentException::class, 'must declare at least one response');
+    });
+
+    it('fails when path parameters drift from the path template', function (): void {
+        $version = new class() implements ApiVersionSpecificationInterface
+        {
+            public function describe(ApiVersionBuilder $version): ApiVersionBuilder
+            {
+                $endpoint = new class() implements EndpointSpecificationInterface
+                {
+                    public function describe(EndpointBuilder $endpoint): EndpointBuilder
+                    {
+                        return $endpoint
+                            ->method('get')
+                            ->path('/articles/{article}')
+                            ->operationId('invalidArticlePathParameters')
+                            ->response('200', OpenApi::response('ok'))
+                            ->parameterObject(
+                                OpenApi::parameter('other', ParameterLocation::Path)
+                                    ->schema(OpenApi::schema()->string()),
+                            );
+                    }
+                };
+
+                return $version
+                    ->title('Invalid API')
+                    ->version('1.0.0')
+                    ->endpoint($endpoint);
+            }
+        };
+
+        expect(fn (): Document => OpenApi::generator()->generate($version))
+            ->toThrow(InvalidOpenApiDocumentException::class, 'missing required path parameter [article]');
+    });
+
+    it('fails when required document info metadata is missing', function (): void {
+        $version = new class() implements ApiVersionSpecificationInterface
+        {
+            public function describe(ApiVersionBuilder $version): ApiVersionBuilder
+            {
+                $endpoint = new class() implements EndpointSpecificationInterface
+                {
+                    public function describe(EndpointBuilder $endpoint): EndpointBuilder
+                    {
+                        return $endpoint
+                            ->method('get')
+                            ->path('/valid')
+                            ->operationId('validEndpoint')
+                            ->response('200', OpenApi::response('ok'));
+                    }
+                };
+
+                return $version
+                    ->title('Missing version')
+                    ->endpoint($endpoint);
+            }
+        };
+
+        expect(fn (): Document => OpenApi::generator()->generate($version))
+            ->toThrow(InvalidOpenApiDocumentException::class, 'info.version');
     });
 });

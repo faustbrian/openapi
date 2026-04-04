@@ -689,6 +689,82 @@ This is the preferred abstraction for Eloquent-backed public API resources:
 define the external contract once, then reference it from endpoint specs with
 `OpenApi::ref(...)` instead of rebuilding those shapes inline.
 
+## Common API Helper Builders
+
+The package now ships dedicated helper builders for the patterns that show up
+constantly in large APIs.
+
+### QueryParametersBuilder
+
+Create one with `OpenApi::queryParameters()`.
+
+- `include(array $allowedRelationships = [], string $name = 'include')`
+- `sort(array $allowedFields = [], string $name = 'sort')`
+- `filter(SchemaBuilder|Reference|null $schema = null, string $name = 'filter')`
+
+Example:
+
+```php
+$query = OpenApi::queryParameters();
+
+$endpoint
+    ->parameterObject($query->include(['author', 'comments']))
+    ->parameterObject($query->sort(['createdAt', 'title']))
+    ->parameterObject(
+        $query->filter(
+            OpenApi::schema()
+                ->object()
+                ->property('status', OpenApi::schema()->string()),
+        ),
+    );
+```
+
+### PaginationBuilder
+
+Create one with `OpenApi::pagination()`.
+
+- `pageNumberParameter(...)`
+- `pageSizeParameter(...)`
+- `cursorParameter(...)`
+- `linksSchema()`
+- `metaSchema()`
+
+Example:
+
+```php
+$pagination = OpenApi::pagination();
+
+$endpoint
+    ->parameterObject($pagination->pageNumberParameter())
+    ->parameterObject($pagination->pageSizeParameter(maximum: 100));
+
+$version
+    ->schemaComponent('PaginationLinks', $pagination->linksSchema())
+    ->schemaComponent('PaginationMeta', $pagination->metaSchema());
+```
+
+### RelationshipBuilder
+
+Create one with `OpenApi::relationships()`.
+
+- `resourceIdentifier(?string $resourceType = null)`
+- `toOne(SchemaBuilder|Reference $identifier, bool $nullable = false)`
+- `toMany(SchemaBuilder|Reference $identifier)`
+- `linksSchema()`
+
+Example:
+
+```php
+$relationships = OpenApi::relationships();
+
+$version->schemaComponent(
+    'ArticleRelationship',
+    $relationships->toMany(
+        $relationships->resourceIdentifier('articles'),
+    ),
+);
+```
+
 ## The OpenApi Facade
 
 The main entrypoint is `Cline\OpenApi\OpenApi`.
@@ -698,6 +774,7 @@ Factory methods currently include:
 - `generator()`
 - `schema()`
 - `resourceSchema(string $name)`
+- `reference(string $reference)`
 - `response(string $description)`
 - `info()`
 - `contact()`
@@ -707,6 +784,9 @@ Factory methods currently include:
 - `discriminator(string $propertyName)`
 - `securityScheme(SecuritySchemeType $type)`
 - `jsonApi()`
+- `pagination()`
+- `queryParameters()`
+- `relationships()`
 - `externalDocs(string $description, string $url)`
 - `tag(string $name)`
 - `requestBody()`
@@ -775,6 +855,24 @@ Use for the root `info` object.
 
 `resource(...)` is the preferred registration path when you have a reusable
 public API model shape that should emit multiple related components.
+
+## Validation
+
+The generator now validates more than unresolved component refs.
+
+It will also fail document generation when it detects:
+
+- missing `info.title`
+- missing `info.version`
+- operations without any responses
+- invalid response status keys
+- invalid path keys
+- missing required path parameters
+- duplicate parameters within a path item or operation list
+
+External refs are now preserved as valid `$ref` values instead of being treated
+as unresolved component references. Local JSON Pointers like `#/paths/...` are
+also resolved against the generated document during validation.
 
 ### SecuritySchemeBuilder
 

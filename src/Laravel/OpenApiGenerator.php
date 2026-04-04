@@ -4,9 +4,11 @@ namespace Cline\OpenApi\Laravel;
 
 use Cline\OpenApi\Builders\ApiVersionBuilder;
 use Cline\OpenApi\Builders\EndpointBuilder;
+use Cline\OpenApi\Builders\ResourceSchemaBuilder;
 use Cline\OpenApi\Builders\SchemaBuilder;
 use Cline\OpenApi\Contracts\ApiVersionSpecificationInterface;
 use Cline\OpenApi\Contracts\EndpointSpecificationInterface;
+use Cline\OpenApi\Contracts\ResourceSchemaSpecificationInterface;
 use Cline\OpenApi\Contracts\SchemaSpecificationInterface;
 use Cline\OpenApi\Document;
 use Cline\OpenApi\Exceptions\DuplicateOperationIdException;
@@ -14,6 +16,7 @@ use Cline\OpenApi\Exceptions\UnresolvedReferenceException;
 use Cline\OpenApi\Laravel\Exceptions\RouteBindingException;
 use Cline\OpenApi\Laravel\Routing\ResolvedRoute;
 use Cline\OpenApi\Laravel\Routing\RouteBindingResolver;
+use Cline\OpenApi\Support\DocumentValidator;
 
 use function array_key_exists;
 use function array_replace;
@@ -21,7 +24,6 @@ use function array_replace_recursive;
 use function is_array;
 use function is_string;
 use function mb_strtolower;
-use function preg_match;
 
 /**
  * Laravel-aware OpenAPI document generator.
@@ -44,6 +46,7 @@ final readonly class OpenApiGenerator
      */
     public function __construct(
         private RouteBindingResolver $routeBindingResolver,
+        private DocumentValidator $validator = new DocumentValidator(),
     ) {}
 
     /**
@@ -74,6 +77,18 @@ final readonly class OpenApiGenerator
         foreach ($versionBuilder->schemas() as $schemaSpecification) {
             $schema = $this->resolveSchema($schemaSpecification);
             $components['schemas'][$schema->name()] = $schema->describe(SchemaBuilder::make())->toArray();
+        }
+
+        foreach ($versionBuilder->resources() as $resourceSpecification) {
+            $resource = $this->resolveResource($resourceSpecification);
+            $resourceBuilder = $resource->describe(
+                new ResourceSchemaBuilder($resource->name()),
+            );
+
+            $components['schemas'] = array_replace(
+                $components['schemas'],
+                $resourceBuilder->generatedComponents()->schemas,
+            );
         }
 
         /** @var array<string, mixed> $mergedComponents */
@@ -148,7 +163,7 @@ final readonly class OpenApiGenerator
         $mergedDocument = array_replace_recursive($document, $versionBuilder->extra());
         $document = $mergedDocument;
 
-        $this->assertReferencesResolved($document);
+        $this->validator->validate($document);
 
         return new Document($document);
     }
@@ -196,58 +211,17 @@ final readonly class OpenApiGenerator
     }
 
     /**
-     * Assert that every `$ref` pointer in the document resolves to a declared component.
+     * Resolve a resource schema specification from a class-string or an existing instance.
      *
-     * @param  array<string, mixed>         $document Fully assembled document array.
-     * @throws UnresolvedReferenceException If any reference cannot be resolved.
+     * @param class-string<ResourceSchemaSpecificationInterface>|ResourceSchemaSpecificationInterface $resource
      */
-    private function assertReferencesResolved(array $document): void
-    {
-        $references = [];
-        $this->collectReferences($document, $references);
-
-        foreach ($references as $reference) {
-            if (!preg_match('~^#/components/([^/]+)/([^/]+)$~', $reference, $matches)) {
-                throw UnresolvedReferenceException::forReference($reference);
-            }
-
-            $componentType = $matches[1];
-            $componentName = $matches[2];
-
-            $components = $document['components'] ?? null;
-
-            if (!is_array($components)) {
-                throw UnresolvedReferenceException::forReference($reference);
-            }
-
-            $componentGroup = $components[$componentType] ?? null;
-
-            if (!is_array($componentGroup) || !array_key_exists($componentName, $componentGroup)) {
-                throw UnresolvedReferenceException::forReference($reference);
-            }
+    private function resolveResource(
+        string|ResourceSchemaSpecificationInterface $resource,
+    ): ResourceSchemaSpecificationInterface {
+        if ($resource instanceof ResourceSchemaSpecificationInterface) {
+            return $resource;
         }
-    }
 
-    /**
-     * Recursively collect all `$ref` string values from a document node.
-     *
-     * @param array<mixed>       $node       Current document node to traverse.
-     * @param array<int, string> $references Accumulator populated with found `$ref` values.
-     */
-    private function collectReferences(array $node, array &$references): void
-    {
-        foreach ($node as $key => $value) {
-            if ($key === '$ref' && is_string($value)) {
-                $references[] = $value;
-
-                continue;
-            }
-
-            if (!is_array($value)) {
-                continue;
-            }
-
-            $this->collectReferences($value, $references);
-        }
+        return new $resource();
     }
 }

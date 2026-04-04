@@ -16,8 +16,11 @@ use Cline\OpenApi\Builders\MediaTypeBuilder;
 use Cline\OpenApi\Builders\OAuthFlowBuilder;
 use Cline\OpenApi\Builders\OAuthFlowsBuilder;
 use Cline\OpenApi\Builders\OperationBuilder;
+use Cline\OpenApi\Builders\PaginationBuilder;
 use Cline\OpenApi\Builders\ParameterBuilder;
 use Cline\OpenApi\Builders\PathItemBuilder;
+use Cline\OpenApi\Builders\QueryParametersBuilder;
+use Cline\OpenApi\Builders\RelationshipBuilder;
 use Cline\OpenApi\Builders\RequestBodyBuilder;
 use Cline\OpenApi\Builders\ResourceSchemaBuilder;
 use Cline\OpenApi\Builders\ResponseBuilder;
@@ -120,6 +123,14 @@ final class OpenApi
     }
 
     /**
+     * Create a general JSON Reference, including external or non-component local references.
+     */
+    public static function reference(string $reference): Reference
+    {
+        return new Reference($reference, null, true);
+    }
+
+    /**
      * Create a new Header Object builder.
      *
      * @param SchemaBuilder $schema The schema describing the header's value type and constraints.
@@ -156,6 +167,30 @@ final class OpenApi
     public static function jsonApi(): JsonApiBuilder
     {
         return new JsonApiBuilder();
+    }
+
+    /**
+     * Create a factory for common pagination parameters and schemas.
+     */
+    public static function pagination(): PaginationBuilder
+    {
+        return new PaginationBuilder();
+    }
+
+    /**
+     * Create a factory for common query parameter patterns.
+     */
+    public static function queryParameters(): QueryParametersBuilder
+    {
+        return new QueryParametersBuilder();
+    }
+
+    /**
+     * Create a factory for common relationship schemas.
+     */
+    public static function relationships(): RelationshipBuilder
+    {
+        return new RelationshipBuilder();
     }
 
     /**

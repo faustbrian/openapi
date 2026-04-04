@@ -41,12 +41,15 @@ composer require laravel/framework
   responses, callbacks, examples, and links as named components
 - **Reusable resource contracts**: Define model-like API shapes once and emit
   related collection or JSON:API wrapper schemas from a single resource spec
+- **Common API helpers**: Build pagination, relationship, and filter or sort
+  parameter contracts from dedicated helpers instead of ad-hoc arrays
 - **JSON:API helpers**: Generate JSON:API collection contracts without coupling
   the core package to a framework
 - **Escape hatches**: Use `merge(...)`, `component(...)`, and `extension(...)`
   when you need unusual OpenAPI shapes
 - **Built-in validation**: Detect duplicate `operationId` values and unresolved
-  component references during generation
+  component references during generation, plus structural document drift like
+  missing responses, invalid paths, and missing path parameters
 
 ## Documentation
 
