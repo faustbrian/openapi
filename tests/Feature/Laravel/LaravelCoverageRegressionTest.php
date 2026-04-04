@@ -9,6 +9,7 @@ use Cline\OpenApi\Exceptions\DuplicateOperationIdException;
 use Cline\OpenApi\Exceptions\UnresolvedReferenceException;
 use Cline\OpenApi\Laravel\Console\GenerateOpenApiCommand;
 use Cline\OpenApi\Laravel\Exceptions\RouteBindingException;
+use Cline\OpenApi\Laravel\Http\Controllers\ShowOpenApiDocumentController;
 use Cline\OpenApi\Laravel\OpenApiGenerator;
 use Cline\OpenApi\Laravel\Routing\ResolvedRoute;
 use Cline\OpenApi\Laravel\Routing\RouteBindingResolver;
@@ -16,8 +17,13 @@ use Cline\OpenApi\Laravel\Scaffolding\FormRequestSchemaExtractor;
 use Cline\OpenApi\Laravel\Scaffolding\GeneratedEndpointDescriber;
 use Cline\OpenApi\Laravel\Scaffolding\RouteEndpointScaffolder;
 use Cline\OpenApi\OpenApi;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Fixtures\Laravel\Controllers\CreateCustomerController;
 use Tests\Fixtures\Laravel\Controllers\ListCustomersController;
 use Tests\Fixtures\Laravel\Controllers\MethodCustomersController;
@@ -25,10 +31,22 @@ use Tests\Fixtures\Laravel\Controllers\PingController;
 use Tests\Fixtures\Laravel\Requests\ComplexCustomersRequest;
 use Tests\Fixtures\Laravel\Requests\ListCustomersRequest;
 use Tests\Fixtures\Laravel\Requests\WrongCustomersRequest;
+use Tests\Fixtures\Laravel\Specifications\CachedDocumentApiVersion;
 use Tests\Fixtures\Laravel\Specifications\CustomersApiVersion;
 use Tests\Fixtures\Laravel\Specifications\GeneratedCustomersApiVersion;
 use Tests\Generated\OpenApi\GeneratedOpenApiEndpointRegistry;
 use Tests\Generated\OpenApi\GeneratedOpenApiSchemaRegistry;
+
+/**
+ * @return TestResponse<Response>
+ */
+function requestOpenApiDocument(string $uri = '/openapi.json'): TestResponse
+{
+    $request = Request::create($uri, Symfony\Component\HttpFoundation\Request::METHOD_GET);
+    $response = resolve(Kernel::class)->handle($request);
+
+    return TestResponse::fromBaseResponse($response);
+}
 
 it('covers route binding resolver success and failure branches', function (): void {
     Route::get('/customers/method', [MethodCustomersController::class, 'index'])
@@ -421,4 +439,74 @@ it('covers generator and command branches for duplicate refs and sync flows', fu
     expect(resolve(RouteEndpointScaffolder::class)->generate())->toMatchArray([
         'endpoint_count' => 2,
     ]);
+});
+
+it('serves the configured openapi document over the public route', function (): void {
+    config()->set('openapi.serve.version', 'customers');
+
+    $response = requestOpenApiDocument();
+
+    $document = $response->json();
+    $document = is_array($document) ? $document : [];
+
+    $paths = is_array($document['paths'] ?? null) ? $document['paths'] : [];
+    $customersPath = is_array($paths['/customers'] ?? null) ? $paths['/customers'] : [];
+    $getOperation = is_array($customersPath['get'] ?? null) ? $customersPath['get'] : [];
+
+    $response->assertOk();
+
+    expect($getOperation['operationId'] ?? null)->toBe('listCustomers')
+        ->and($response->headers->get('Cache-Control'))->toBe('no-store, private');
+});
+
+it('serves the only configured version when no explicit served version is set', function (): void {
+    CachedDocumentApiVersion::reset();
+
+    config()->set('openapi.versions', [
+        'cached' => CachedDocumentApiVersion::class,
+    ]);
+    config()->set('openapi.serve.version');
+    config()->set('openapi.serve.cache.enabled', false);
+
+    $response = requestOpenApiDocument();
+
+    $document = $response->json();
+    $document = is_array($document) ? $document : [];
+
+    $paths = is_array($document['paths'] ?? null) ? $document['paths'] : [];
+
+    $response->assertOk();
+
+    expect(array_key_exists('/cached-document', $paths))->toBeTrue()
+        ->and(CachedDocumentApiVersion::describeCount())->toBe(1);
+});
+
+it('caches the served openapi document when route caching is enabled', function (): void {
+    CachedDocumentApiVersion::reset();
+
+    config()->set('openapi.versions', [
+        'cached' => CachedDocumentApiVersion::class,
+    ]);
+    config()->set('openapi.serve.version', 'cached');
+    config()->set('openapi.serve.cache.enabled', true);
+    config()->set('openapi.serve.cache.ttl', 600);
+    config()->set('openapi.serve.cache.key', 'tests.open_api.cached');
+
+    requestOpenApiDocument()->assertOk();
+    $second = requestOpenApiDocument();
+
+    $second->assertOk();
+
+    expect(CachedDocumentApiVersion::describeCount())->toBe(1)
+        ->and($second->headers->get('Cache-Control'))->toContain('public')
+        ->and($second->headers->get('Cache-Control'))->toContain('max-age=600');
+});
+
+it('returns not found when the configured served version does not exist', function (): void {
+    config()->set('openapi.serve.version', 'missing-version');
+
+    $controller = resolve(ShowOpenApiDocumentController::class);
+
+    expect(fn () => $controller())
+        ->toThrow(NotFoundHttpException::class);
 });

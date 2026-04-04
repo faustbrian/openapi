@@ -43,6 +43,15 @@ abstract class AbstractLaravelTestCase extends Orchestra
             'broken-customers' => BrokenCustomersApiVersion::class,
             'generated-customers' => GeneratedCustomersApiVersion::class,
         ]);
+        $app->make(Repository::class)->set('openapi.serve.enabled', true);
+        $app->make(Repository::class)->set('openapi.serve.path', 'openapi.json');
+        $app->make(Repository::class)->set('openapi.serve.route_name', 'openapi.document');
+        $app->make(Repository::class)->set('openapi.serve.version', 'customers');
+        $app->make(Repository::class)->set('openapi.serve.middleware', []);
+        $app->make(Repository::class)->set('openapi.serve.cache.enabled', false);
+        $app->make(Repository::class)->set('openapi.serve.cache.store', 'array');
+        $app->make(Repository::class)->set('openapi.serve.cache.ttl', 300);
+        $app->make(Repository::class)->set('openapi.serve.cache.key');
         $app->make(Repository::class)->set('openapi.scaffold.output_path', $generatedPath);
         $app->make(Repository::class)->set('openapi.scaffold.base_namespace', 'Tests\\Generated\\OpenApi');
         $app->make(Repository::class)->set('openapi.scaffold.endpoint_namespace', 'Tests\\Generated\\OpenApi\\Endpoints');

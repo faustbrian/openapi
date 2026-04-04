@@ -1,7 +1,6 @@
 <?php declare(strict_types=1);
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | Registered OpenAPI Documents
@@ -29,7 +28,93 @@ return [
     */
 
     'output_path' => base_path('openapi'),
+    /*
+    |--------------------------------------------------------------------------
+    | Laravel Document Route
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, the Laravel adapter will register a route that serves the
+    | generated OpenAPI JSON document directly from your application. This is
+    | useful when you want a stable public endpoint such as `/openapi.json`
+    | without committing generated artifacts to your public directory.
+    |
+    */
 
+    'serve' => [
+        /*
+        |--------------------------------------------------------------------------
+        | Enabled
+        |--------------------------------------------------------------------------
+        |
+        | Enable or disable the HTTP route that serves the OpenAPI document.
+        | When disabled, no public document route is registered by the package.
+        |
+        */
+
+        'enabled' => false,
+        /*
+        |--------------------------------------------------------------------------
+        | Path
+        |--------------------------------------------------------------------------
+        |
+        | The public URI path used to expose the generated document. The path
+        | may be provided with or without a leading slash.
+        |
+        */
+
+        'path' => 'openapi.json',
+        /*
+        |--------------------------------------------------------------------------
+        | Route Name
+        |--------------------------------------------------------------------------
+        |
+        | The name assigned to the generated Laravel route. Set this to null
+        | or an empty string if you do not want the route to be named.
+        |
+        */
+
+        'route_name' => 'openapi.document',
+        /*
+        |--------------------------------------------------------------------------
+        | Version
+        |--------------------------------------------------------------------------
+        |
+        | The configured OpenAPI version key to serve. When null, the route
+        | will serve the only configured version if exactly one exists.
+        |
+        */
+
+        'version' => null,
+        /*
+        |--------------------------------------------------------------------------
+        | Middleware
+        |--------------------------------------------------------------------------
+        |
+        | Middleware applied to the public document route. Use an empty array
+        | to expose the document without web or auth middleware.
+        |
+        */
+
+        'middleware' => ['web'],
+
+        /*
+        |--------------------------------------------------------------------------
+        | Response Cache
+        |--------------------------------------------------------------------------
+        |
+        | Enable or disable Laravel cache-backed document caching for the
+        | served route. When enabled, the generated array payload is cached
+        | using the configured store and TTL.
+        |
+        */
+
+        'cache' => [
+            'enabled' => false,
+            'store' => null,
+            'ttl' => 300,
+            'key' => null,
+        ],
+    ],
     /*
     |--------------------------------------------------------------------------
     | Laravel Scaffold Generation
@@ -42,7 +127,6 @@ return [
     */
 
     'scaffold' => [
-
         /*
         |--------------------------------------------------------------------------
         | Sync Before Generate
@@ -55,7 +139,6 @@ return [
         */
 
         'sync_before_generate' => false,
-
         /*
         |--------------------------------------------------------------------------
         | Route Name Prefix
@@ -68,7 +151,6 @@ return [
         */
 
         'route_name_prefix' => '',
-
         /*
         |--------------------------------------------------------------------------
         | Route Name Pattern
@@ -81,7 +163,6 @@ return [
         */
 
         'route_name_pattern' => '',
-
         /*
         |--------------------------------------------------------------------------
         | Scaffold Output Path
@@ -94,7 +175,6 @@ return [
         */
 
         'output_path' => base_path('app/OpenApi/Generated'),
-
         /*
         |--------------------------------------------------------------------------
         | Base Namespace
@@ -107,7 +187,6 @@ return [
         */
 
         'base_namespace' => 'App\\OpenApi\\Generated',
-
         /*
         |--------------------------------------------------------------------------
         | Endpoint Namespace
@@ -120,7 +199,6 @@ return [
         */
 
         'endpoint_namespace' => 'App\\OpenApi\\Generated\\Endpoints',
-
         /*
         |--------------------------------------------------------------------------
         | Endpoint Registry Class
@@ -133,7 +211,6 @@ return [
         */
 
         'endpoint_registry_class' => 'App\\OpenApi\\Generated\\GeneratedOpenApiEndpointRegistry',
-
         /*
         |--------------------------------------------------------------------------
         | Schema Registry Class
@@ -146,7 +223,6 @@ return [
         */
 
         'schema_registry_class' => 'App\\OpenApi\\Generated\\GeneratedOpenApiSchemaRegistry',
-
         /*
         |--------------------------------------------------------------------------
         | Request Content Type
@@ -159,9 +235,7 @@ return [
         */
 
         'request_content_type' => 'application/json',
-
     ],
-
 ];
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ //
