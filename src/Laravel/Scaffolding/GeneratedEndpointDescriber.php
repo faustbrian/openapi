@@ -12,10 +12,40 @@ use function is_array;
 use function is_bool;
 use function is_string;
 
+/**
+ * Translates a scaffolded endpoint definition array into a configured {@see EndpointBuilder}.
+ *
+ * Acts as the bridge between the static definition arrays stored in generated
+ * {@see AbstractGeneratedEndpointSpecification} subclasses and the fluent builder API.
+ * All known definition keys are applied via builder calls; an optional `operation_fragment`
+ * key is deep-merged last to allow overrides without modifying generated code.
+ *
+ * Definition array keys:
+ * - `route_name` (string) — sets `x-route-name`
+ * - `controller` (string) — sets `x-controller`
+ * - `controller_method` (string) — sets `x-controller-method`
+ * - `request_handler` (string) — sets `x-request-handler`
+ * - `operation_id` (string) — sets the operation ID
+ * - `summary` (string) — sets the operation summary
+ * - `description` (string) — sets the operation description
+ * - `tags` (list<string>) — registers operation tags
+ * - `path_parameters` (list<array>) — registers path parameters
+ * - `query_parameters` (list<array>) — registers query parameters
+ * - `request_schema` (string) — registers a JSON request body referencing this schema component
+ * - `request_content_type` (string) — content type for the request body (default: `'application/json'`)
+ * - `request_body_required` (bool) — whether the request body is required (default: `true`)
+ * - `success_status` (string) — HTTP status code for the success response (default: `'200'`)
+ * - `success_description` (string) — description for the success response (default: `'Successful operation.'`)
+ * - `operation_fragment` (array) — raw array deep-merged into the final operation
+ */
 final class GeneratedEndpointDescriber
 {
     /**
-     * @param array<string, mixed> $definition
+     * Apply a definition array to an endpoint builder and return the configured builder.
+     *
+     * @param EndpointBuilder      $endpoint   Fresh endpoint builder instance.
+     * @param array<string, mixed> $definition Definition array produced by the scaffolder.
+     * @return EndpointBuilder The configured builder.
      */
     public static function describe(EndpointBuilder $endpoint, array $definition): EndpointBuilder
     {

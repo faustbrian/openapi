@@ -15,8 +15,24 @@ use Override;
 
 use function config_path;
 
+/**
+ * Laravel service provider for the OpenAPI package.
+ *
+ * Registers the following singletons in the application container:
+ * - {@see RouteBindingResolver}: validates endpoint declarations against the route table.
+ * - {@see OpenApiGenerator}: the Laravel-aware document generator.
+ * - {@see FormRequestSchemaExtractor}: extracts OpenAPI schemas from FormRequest validation rules.
+ * - {@see RouteEndpointScaffolder}: generates PHP scaffold classes from named routes.
+ *
+ * Publishes `config/openapi.php` under the `openapi-config` tag. Artisan commands
+ * are registered only when running in the console to avoid unnecessary overhead in
+ * web requests.
+ */
 final class OpenApiServiceProvider extends ServiceProvider
 {
+    /**
+     * Register all package bindings in the service container.
+     */
     #[Override()]
     public function register(): void
     {
@@ -51,6 +67,11 @@ final class OpenApiServiceProvider extends ServiceProvider
         });
     }
 
+    /**
+     * Publish config and register Artisan commands.
+     *
+     * Commands are registered only when running in the console.
+     */
     public function boot(): void
     {
         $this->publishes([

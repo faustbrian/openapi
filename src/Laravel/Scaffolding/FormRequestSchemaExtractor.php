@@ -30,11 +30,41 @@ use function str_replace;
 use function str_starts_with;
 use function ucfirst;
 
+/**
+ * Extracts OpenAPI schema and query parameter definitions from a Laravel FormRequest class.
+ *
+ * Instantiates the FormRequest without constructor arguments and calls `rules()` to obtain
+ * the validation rule set. Rules are parsed heuristically to determine JSON Schema types,
+ * formats, and constraints. Fields that are bound to route parameters via
+ * `$this->route('param')` in the rules array are excluded from the schema since they are
+ * documented as path parameters instead.
+ *
+ * Type mapping from Laravel validation rules to JSON Schema:
+ * - `array` → `type: array, items: {type: string}`
+ * - `boolean` → `type: boolean`
+ * - `integer` → `type: integer`
+ * - `numeric` → `type: number`
+ * - `email` → `type: string, format: email`
+ * - `uuid` → `type: string, format: uuid`
+ * - `date` → `type: string, format: date`
+ * - `url` → `type: string, format: uri`
+ * - `min:N` → `minimum`/`minItems`/`minLength` depending on type
+ * - `max:N` → `maximum`/`maxItems`/`maxLength` depending on type
+ * - `in:a,b,c` → `enum: [a, b, c]`
+ * - `nullable` → `nullable: true`
+ * - Everything else defaults to `type: string`
+ */
 final class FormRequestSchemaExtractor
 {
     /**
-     * @param  class-string<FormRequest>  $requestHandler
-     * @return list<array<string, mixed>>
+     * Extract query parameter definitions from a GET/DELETE FormRequest.
+     *
+     * Each top-level rule field becomes an OpenAPI query parameter. Dot-notation fields
+     * are serialized using bracket notation (e.g. `filter.name` becomes `filter[name]`).
+     * Fields bound to route parameters are excluded automatically.
+     *
+     * @param  class-string<FormRequest>  $requestHandler FormRequest class to introspect.
+     * @return list<array<string, mixed>> List of OpenAPI parameter objects.
      */
     public function queryParameters(string $requestHandler): array
     {
@@ -60,11 +90,17 @@ final class FormRequestSchemaExtractor
     }
 
     /**
-     * @param class-string<FormRequest> $requestHandler
+     * Extract a named JSON Schema object definition from a POST/PUT/PATCH FormRequest.
+     *
+     * The schema name is derived from the class basename with `'Body'` appended
+     * (e.g. `CreateCustomerRequest` → `'CreateCustomerRequestBody'`). Nested dot-notation
+     * rules are expanded into nested object/array schemas. Route parameter fields are excluded.
+     *
+     * @param class-string<FormRequest> $requestHandler FormRequest class to introspect.
      * @return array{
      *     name: string,
      *     definition: array<string, mixed>
-     * }
+     * } The schema name and its JSON Schema object definition.
      */
     public function extract(string $requestHandler): array
     {

@@ -6,6 +6,15 @@ use Cline\OpenApi\Laravel\Scaffolding\RouteEndpointScaffolder;
 use Illuminate\Console\Command;
 use Override;
 
+/**
+ * Artisan command that regenerates scaffolded OpenAPI endpoint specification classes from named routes.
+ *
+ * Delegates entirely to {@see RouteEndpointScaffolder::generate()}, which introspects the
+ * application route table and writes endpoint spec classes, a schema registry, and an endpoint
+ * registry to the configured output path. Existing files are overwritten unconditionally.
+ *
+ * This command is also invoked automatically by `openapi:generate --sync`.
+ */
 final class SyncScaffoldCommand extends Command
 {
     #[Override()]
@@ -14,12 +23,22 @@ final class SyncScaffoldCommand extends Command
     #[Override()]
     protected $description = 'Generate explicit Laravel OpenAPI scaffold classes from named routes.';
 
+    /**
+     * Create the command with the scaffolder service injected.
+     *
+     * @param RouteEndpointScaffolder $scaffolder Service that introspects routes and writes PHP scaffold files.
+     */
     public function __construct(
         private readonly RouteEndpointScaffolder $scaffolder,
     ) {
         parent::__construct();
     }
 
+    /**
+     * Execute the command.
+     *
+     * @return int Always returns `Command::SUCCESS`.
+     */
     public function handle(): int
     {
         $generated = $this->scaffolder->generate();

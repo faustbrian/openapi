@@ -23,16 +23,42 @@ use function mb_strtolower;
 use function preg_match;
 
 /**
+ * Laravel-aware OpenAPI document generator.
+ *
+ * Extends the core generation pipeline with Laravel route binding validation.
+ * For each endpoint that declares `x-route-name`, `x-controller`, or related
+ * vendor extensions, the resolved {@see RouteBindingResolver} cross-references
+ * the application route table to verify the declaration matches the actual route.
+ * When route binding succeeds the path and method are sourced from the resolved
+ * route rather than the builder's values, ensuring the generated document always
+ * reflects the live route configuration.
+ *
  * @psalm-immutable
  */
 final readonly class OpenApiGenerator
 {
+    /**
+     * Create the generator with the route binding resolver.
+     *
+     * @param RouteBindingResolver $routeBindingResolver Resolver that validates endpoint declarations
+     *                                                    against the application route table.
+     */
     public function __construct(
         private RouteBindingResolver $routeBindingResolver,
     ) {}
 
     /**
+     * Generate a complete, validated OpenAPI document for the given version specification.
+     *
+     * Accepts either a class-string or an already-constructed specification instance.
+     * Route binding is validated for every endpoint that declares vendor extensions;
+     * endpoints without vendor extensions use the builder's path and method directly.
+     *
      * @param ApiVersionSpecificationInterface|class-string<ApiVersionSpecificationInterface> $version
+     * @return Document
+     * @throws \Cline\OpenApi\Exceptions\DuplicateOperationIdException If two endpoints share an `operationId`.
+     * @throws \Cline\OpenApi\Exceptions\UnresolvedReferenceException  If any `$ref` cannot be resolved.
+     * @throws \Cline\OpenApi\Laravel\Exceptions\RouteBindingException  If a route binding declaration is invalid.
      */
     public function generate(string|ApiVersionSpecificationInterface $version): Document
     {
@@ -130,7 +156,10 @@ final readonly class OpenApiGenerator
     }
 
     /**
+     * Resolve a version specification from a class-string or an existing instance.
+     *
      * @param ApiVersionSpecificationInterface|class-string<ApiVersionSpecificationInterface> $version
+     * @return ApiVersionSpecificationInterface
      */
     private function resolveVersion(string|ApiVersionSpecificationInterface $version): ApiVersionSpecificationInterface
     {
@@ -142,7 +171,10 @@ final readonly class OpenApiGenerator
     }
 
     /**
+     * Resolve an endpoint specification from a class-string or an existing instance.
+     *
      * @param class-string<EndpointSpecificationInterface>|EndpointSpecificationInterface $endpoint
+     * @return EndpointSpecificationInterface
      */
     private function resolveEndpoint(string|EndpointSpecificationInterface $endpoint): EndpointSpecificationInterface
     {
@@ -154,7 +186,10 @@ final readonly class OpenApiGenerator
     }
 
     /**
+     * Resolve a schema specification from a class-string or an existing instance.
+     *
      * @param class-string<SchemaSpecificationInterface>|SchemaSpecificationInterface $schema
+     * @return SchemaSpecificationInterface
      */
     private function resolveSchema(string|SchemaSpecificationInterface $schema): SchemaSpecificationInterface
     {
@@ -166,7 +201,10 @@ final readonly class OpenApiGenerator
     }
 
     /**
-     * @param array<string, mixed> $document
+     * Assert that every `$ref` pointer in the document resolves to a declared component.
+     *
+     * @param array<string, mixed> $document Fully assembled document array.
+     * @throws \Cline\OpenApi\Exceptions\UnresolvedReferenceException If any reference cannot be resolved.
      */
     private function assertReferencesResolved(array $document): void
     {
@@ -196,8 +234,10 @@ final readonly class OpenApiGenerator
     }
 
     /**
-     * @param array<mixed>       $node
-     * @param array<int, string> $references
+     * Recursively collect all `$ref` string values from a document node.
+     *
+     * @param array<mixed>       $node       Current document node to traverse.
+     * @param array<int, string> $references Accumulator populated with found `$ref` values.
      */
     private function collectReferences(array $node, array &$references): void
     {
