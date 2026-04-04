@@ -5,9 +5,8 @@ namespace Cline\OpenApi\Enums;
 /**
  * Enumeration of OpenAPI security scheme types.
  *
- * Identifies the authentication mechanism used by a security scheme declared
- * under `components.securitySchemes`. Used by
- * {@see \Cline\OpenApi\Builders\SecuritySchemeBuilder} to populate the `type` field.
+ * Identifies the authentication mechanism used by a security scheme declared under `components.securitySchemes`. Used
+ * by {@see \Cline\OpenApi\Builders\SecuritySchemeBuilder} to populate the `type` field.
  *
  * @see https://spec.openapis.org/oas/v3.1.0#security-scheme-object
  */

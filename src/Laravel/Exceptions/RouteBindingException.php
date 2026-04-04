@@ -9,11 +9,10 @@ use function sprintf;
 /**
  * Thrown when an OpenAPI specification declares route binding that contradicts the application's route table.
  *
- * The {@see \Cline\OpenApi\Laravel\Routing\RouteBindingResolver} validates that every
- * vendor extension declared on an endpoint (`x-route-name`, `x-controller`,
- * `x-controller-method`, `x-request-handler`) matches the route table entry at document
- * generation time. This exception surfaces mismatches early so they cannot go undetected
- * in a production document.
+ * The {@see \Cline\OpenApi\Laravel\Routing\RouteBindingResolver} validates that every vendor extension declared on an
+ * endpoint (`x-route-name`, `x-controller`, `x-controller-method`, `x-request-handler`) matches the route table entry
+ * at document generation time. This exception surfaces mismatches early so they cannot go undetected in a production
+ * document.
  */
 final class RouteBindingException extends RuntimeException
 {
@@ -21,7 +20,6 @@ final class RouteBindingException extends RuntimeException
      * Create an exception for a route name that does not exist in the route table.
      *
      * @param string $routeName The `x-route-name` value that could not be resolved.
-     * @return self
      */
     public static function forMissingRoute(string $routeName): self
     {
@@ -33,7 +31,6 @@ final class RouteBindingException extends RuntimeException
      *
      * @param string $controller The `x-controller` class-string that was not found.
      * @param string $method     The `x-controller-method` that was not found.
-     * @return self
      */
     public static function forMissingController(string $controller, string $method): self
     {
@@ -46,7 +43,6 @@ final class RouteBindingException extends RuntimeException
      * @param string $routeName          The `x-route-name` that was resolved.
      * @param string $expectedController The `x-controller` declared in the specification.
      * @param string $actualController   The controller that the route actually resolves to.
-     * @return self
      */
     public static function forControllerMismatch(string $routeName, string $expectedController, string $actualController): self
     {
@@ -56,10 +52,9 @@ final class RouteBindingException extends RuntimeException
     /**
      * Create an exception when a route resolves to a different controller method than declared.
      *
-     * @param string $routeName       The `x-route-name` that was resolved.
-     * @param string $expectedMethod  The `x-controller-method` declared in the specification.
-     * @param string $actualMethod    The controller method that the route actually resolves to.
-     * @return self
+     * @param string $routeName      The `x-route-name` that was resolved.
+     * @param string $expectedMethod The `x-controller-method` declared in the specification.
+     * @param string $actualMethod   The controller method that the route actually resolves to.
      */
     public static function forMethodMismatch(string $routeName, string $expectedMethod, string $actualMethod): self
     {
@@ -73,7 +68,6 @@ final class RouteBindingException extends RuntimeException
      * @param string $method          Controller method name.
      * @param string $expectedRequest The `x-request-handler` declared in the specification.
      * @param string $actualRequest   The first non-builtin parameter type found in the method signature.
-     * @return self
      */
     public static function forRequestHandlerMismatch(
         string $controller,
@@ -89,7 +83,6 @@ final class RouteBindingException extends RuntimeException
      *
      * @param string $controller Controller class name.
      * @param string $method     Method name that does not exist on the controller.
-     * @return self
      */
     public static function forMissingControllerMethod(string $controller, string $method): self
     {

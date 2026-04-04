@@ -7,12 +7,10 @@ use function array_replace_recursive;
 /**
  * Fluent builder for the OpenAPI Info Object.
  *
- * Provides metadata about the API including title, version, description, and
- * licensing information. The info object is required at the root of every
- * OpenAPI document.
+ * Provides metadata about the API including title, version, description, and licensing information. The info object is
+ * required at the root of every OpenAPI document.
  *
- * ```php
- * $info = OpenApi::info()
+ * ```php $info = OpenApi::info()
  *     ->title('Customers API')
  *     ->version('1.0.0')
  *     ->description('Manage customer records.')
@@ -35,7 +33,6 @@ final class InfoBuilder
      * Set the title of the API.
      *
      * @param string $title Human-readable name of the API.
-     * @return self
      */
     public function title(string $title): self
     {
@@ -48,7 +45,6 @@ final class InfoBuilder
      * Set the version of the API.
      *
      * @param string $version SemVer or date-based version string (e.g. `'1.0.0'`).
-     * @return self
      */
     public function version(string $version): self
     {
@@ -61,7 +57,6 @@ final class InfoBuilder
      * Set a short summary of the API.
      *
      * @param string $summary One-line description of the API.
-     * @return self
      */
     public function summary(string $summary): self
     {
@@ -74,7 +69,6 @@ final class InfoBuilder
      * Set a description of the API, accepting CommonMark.
      *
      * @param string $description Detailed description of the API.
-     * @return self
      */
     public function description(string $description): self
     {
@@ -87,7 +81,6 @@ final class InfoBuilder
      * Set the URL to the Terms of Service for the API.
      *
      * @param string $termsOfService Absolute URL to the Terms of Service document.
-     * @return self
      */
     public function termsOfService(string $termsOfService): self
     {
@@ -100,7 +93,6 @@ final class InfoBuilder
      * Set the contact information for the API.
      *
      * @param ContactBuilder $contact Configured contact builder.
-     * @return self
      */
     public function contact(ContactBuilder $contact): self
     {
@@ -113,7 +105,6 @@ final class InfoBuilder
      * Set the license information for the API.
      *
      * @param LicenseBuilder $license Configured license builder.
-     * @return self
      */
     public function license(LicenseBuilder $license): self
     {
@@ -127,7 +118,6 @@ final class InfoBuilder
      *
      * @param string $key   Field key, conventionally prefixed with `x-` for extensions.
      * @param mixed  $value Field value.
-     * @return self
      */
     public function extension(string $key, mixed $value): self
     {
@@ -140,7 +130,6 @@ final class InfoBuilder
      * Deep-merge a raw array fragment into the info object.
      *
      * @param array<string, mixed> $fragment Raw key-value pairs to merge.
-     * @return self
      */
     public function merge(array $fragment): self
     {

@@ -7,9 +7,8 @@ use function is_array;
 /**
  * Fluent builder for an OpenAPI Link Object.
  *
- * Describes a possible design-time link between responses and other operations.
- * Links enable documenting how the output of one operation can be used as the
- * input to another, providing a degree of navigability between related operations.
+ * Describes a possible design-time link between responses and other operations. Links enable documenting how the output
+ * of one operation can be used as the input to another, providing a degree of navigability between related operations.
  *
  * @see https://spec.openapis.org/oas/v3.1.0#link-object
  */
@@ -28,7 +27,6 @@ final class LinkBuilder
      * Mutually exclusive with `operationRef()`.
      *
      * @param string $operationId The `operationId` of the target operation.
-     * @return self
      */
     public function operationId(string $operationId): self
     {
@@ -43,7 +41,6 @@ final class LinkBuilder
      * Mutually exclusive with `operationId()`.
      *
      * @param string $operationRef URI reference to the target operation.
-     * @return self
      */
     public function operationRef(string $operationRef): self
     {
@@ -57,7 +54,6 @@ final class LinkBuilder
      *
      * @param string $name  Name of the parameter on the target operation.
      * @param mixed  $value Constant value or runtime expression (e.g. `'$response.body#/id'`).
-     * @return self
      */
     public function parameter(string $name, mixed $value): self
     {
@@ -77,7 +73,6 @@ final class LinkBuilder
      * Set a literal value or runtime expression to use as the target operation's request body.
      *
      * @param mixed $requestBody Constant value or runtime expression.
-     * @return self
      */
     public function requestBody(mixed $requestBody): self
     {
@@ -90,7 +85,6 @@ final class LinkBuilder
      * Set a description of the link, accepting CommonMark.
      *
      * @param string $description Description of the link and its purpose.
-     * @return self
      */
     public function description(string $description): self
     {
@@ -103,7 +97,6 @@ final class LinkBuilder
      * Set a server to use when following the link.
      *
      * @param ServerBuilder $server Configured server builder overriding the target operation's server.
-     * @return self
      */
     public function server(ServerBuilder $server): self
     {
@@ -117,7 +110,6 @@ final class LinkBuilder
      *
      * @param string $key   Field key, conventionally prefixed with `x-` for extensions.
      * @param mixed  $value Field value.
-     * @return self
      */
     public function extension(string $key, mixed $value): self
     {

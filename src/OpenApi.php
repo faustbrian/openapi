@@ -35,24 +35,19 @@ use Cline\OpenApi\Support\Reference;
 /**
  * Static factory facade providing entry points to every OpenAPI builder.
  *
- * All builder and generator instances are created through this class, giving consumers
- * a single, discoverable API surface for constructing OpenAPI documents. Each method
- * returns a fluent builder whose terminal call contributes its output to the document
- * being assembled by the `Generator`.
+ * All builder and generator instances are created through this class, giving consumers a single, discoverable API
+ * surface for constructing OpenAPI documents. Each method returns a fluent builder whose terminal call contributes its
+ * output to the document being assembled by the `Generator`.
  *
- * ```php
- * $document = OpenApi::generator()->generate(MyApiVersion::class);
- * ```
+ * ```php $document = OpenApi::generator()->generate(MyApiVersion::class); ```
  */
 final class OpenApi
 {
     /**
      * Create a new document generator instance.
      *
-     * The generator accepts an `ApiVersionSpecificationInterface` (or its class name) and
-     * produces a fully-resolved `Document` value object ready for serialisation.
-     *
-     * @return Generator
+     * The generator accepts an `ApiVersionSpecificationInterface` (or its class name) and produces a fully-resolved
+     * `Document` value object ready for serialisation.
      */
     public static function generator(): Generator
     {
@@ -61,8 +56,6 @@ final class OpenApi
 
     /**
      * Create a new Schema Object builder.
-     *
-     * @return SchemaBuilder
      */
     public static function schema(): SchemaBuilder
     {
@@ -73,7 +66,6 @@ final class OpenApi
      * Create a new Response Object builder.
      *
      * @param string $description A short, human-readable description of the response.
-     * @return ResponseBuilder
      */
     public static function response(string $description): ResponseBuilder
     {
@@ -82,8 +74,6 @@ final class OpenApi
 
     /**
      * Create a new Info Object builder.
-     *
-     * @return InfoBuilder
      */
     public static function info(): InfoBuilder
     {
@@ -92,8 +82,6 @@ final class OpenApi
 
     /**
      * Create a new Contact Object builder.
-     *
-     * @return ContactBuilder
      */
     public static function contact(): ContactBuilder
     {
@@ -102,8 +90,6 @@ final class OpenApi
 
     /**
      * Create a new License Object builder.
-     *
-     * @return LicenseBuilder
      */
     public static function license(): LicenseBuilder
     {
@@ -116,7 +102,6 @@ final class OpenApi
      * @param string $name          Name of the component as registered under `componentType`.
      * @param string $componentType The components sub-object that owns the component.
      *                              Defaults to `'schemas'`.
-     * @return Reference
      */
     public static function ref(string $name, string $componentType = 'schemas'): Reference
     {
@@ -127,7 +112,6 @@ final class OpenApi
      * Create a new Header Object builder.
      *
      * @param SchemaBuilder $schema The schema describing the header's value type and constraints.
-     * @return HeaderBuilder
      */
     public static function header(SchemaBuilder $schema): HeaderBuilder
     {
@@ -139,7 +123,6 @@ final class OpenApi
      *
      * @param string $propertyName The name of the property used to discriminate between schemas
      *                             in a `oneOf`, `anyOf`, or `allOf` composition.
-     * @return DiscriminatorBuilder
      */
     public static function discriminator(string $propertyName): DiscriminatorBuilder
     {
@@ -150,7 +133,6 @@ final class OpenApi
      * Create a new Security Scheme Object builder.
      *
      * @param SecuritySchemeType $type The type of the security scheme (e.g. `http`, `apiKey`, `oauth2`).
-     * @return SecuritySchemeBuilder
      */
     public static function securityScheme(SecuritySchemeType $type): SecuritySchemeBuilder
     {
@@ -159,8 +141,6 @@ final class OpenApi
 
     /**
      * Create a new JSON:API document builder.
-     *
-     * @return JsonApiBuilder
      */
     public static function jsonApi(): JsonApiBuilder
     {
@@ -172,7 +152,6 @@ final class OpenApi
      *
      * @param string $description A description of the target external documentation.
      * @param string $url         The URL pointing to the external documentation resource.
-     * @return ExternalDocsBuilder
      */
     public static function externalDocs(string $description, string $url): ExternalDocsBuilder
     {
@@ -183,7 +162,6 @@ final class OpenApi
      * Create a new Tag Object builder.
      *
      * @param string $name The name of the tag used to group operations in the document.
-     * @return TagBuilder
      */
     public static function tag(string $name): TagBuilder
     {
@@ -192,8 +170,6 @@ final class OpenApi
 
     /**
      * Create a new Request Body Object builder.
-     *
-     * @return RequestBodyBuilder
      */
     public static function requestBody(): RequestBodyBuilder
     {
@@ -202,8 +178,6 @@ final class OpenApi
 
     /**
      * Create a new Example Object builder.
-     *
-     * @return ExampleBuilder
      */
     public static function example(): ExampleBuilder
     {
@@ -212,8 +186,6 @@ final class OpenApi
 
     /**
      * Create a new Link Object builder.
-     *
-     * @return LinkBuilder
      */
     public static function link(): LinkBuilder
     {
@@ -222,8 +194,6 @@ final class OpenApi
 
     /**
      * Create a new Callback Object builder.
-     *
-     * @return CallbackBuilder
      */
     public static function callback(): CallbackBuilder
     {
@@ -232,8 +202,6 @@ final class OpenApi
 
     /**
      * Create a new Operation Object builder.
-     *
-     * @return OperationBuilder
      */
     public static function operation(): OperationBuilder
     {
@@ -245,7 +213,6 @@ final class OpenApi
      *
      * @param string            $name     The name of the parameter as it appears in the request.
      * @param ParameterLocation $location Where the parameter is transmitted (path, query, header, or cookie).
-     * @return ParameterBuilder
      */
     public static function parameter(string $name, ParameterLocation $location): ParameterBuilder
     {
@@ -254,8 +221,6 @@ final class OpenApi
 
     /**
      * Create a new Path Item Object builder.
-     *
-     * @return PathItemBuilder
      */
     public static function pathItem(): PathItemBuilder
     {
@@ -264,8 +229,6 @@ final class OpenApi
 
     /**
      * Create a new Media Type Object builder.
-     *
-     * @return MediaTypeBuilder
      */
     public static function mediaType(): MediaTypeBuilder
     {
@@ -274,8 +237,6 @@ final class OpenApi
 
     /**
      * Create a new XML Object builder.
-     *
-     * @return XmlBuilder
      */
     public static function xml(): XmlBuilder
     {
@@ -284,8 +245,6 @@ final class OpenApi
 
     /**
      * Create a new Encoding Object builder.
-     *
-     * @return EncodingBuilder
      */
     public static function encoding(): EncodingBuilder
     {
@@ -298,7 +257,6 @@ final class OpenApi
      * @param string       $name   The name of the security scheme as declared in `components.securitySchemes`.
      * @param list<string> $scopes Required OAuth 2.0 scopes for this security requirement. Pass an empty
      *                             array for non-OAuth schemes such as HTTP bearer or API key.
-     * @return SecurityRequirementBuilder
      */
     public static function securityRequirement(string $name, array $scopes = []): SecurityRequirementBuilder
     {
@@ -307,8 +265,6 @@ final class OpenApi
 
     /**
      * Create a new OAuth Flow Object builder.
-     *
-     * @return OAuthFlowBuilder
      */
     public static function oauthFlow(): OAuthFlowBuilder
     {
@@ -317,8 +273,6 @@ final class OpenApi
 
     /**
      * Create a new OAuth Flows Object builder.
-     *
-     * @return OAuthFlowsBuilder
      */
     public static function oauthFlows(): OAuthFlowsBuilder
     {
@@ -327,8 +281,6 @@ final class OpenApi
 
     /**
      * Create a new Server Object builder.
-     *
-     * @return ServerBuilder
      */
     public static function server(): ServerBuilder
     {
@@ -337,8 +289,6 @@ final class OpenApi
 
     /**
      * Create a new Server Variable Object builder.
-     *
-     * @return ServerVariableBuilder
      */
     public static function serverVariable(): ServerVariableBuilder
     {

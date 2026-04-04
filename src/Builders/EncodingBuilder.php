@@ -7,9 +7,9 @@ use function is_array;
 /**
  * Fluent builder for an OpenAPI Encoding Object.
  *
- * Describes the encoding serialization strategy for a single property within a
- * multipart request body or `application/x-www-form-urlencoded` payload. Attach
- * encoding objects to a {@see MediaTypeBuilder} via its `encoding()` method.
+ * Describes the encoding serialization strategy for a single property within a multipart request body or
+ * `application/x-www-form-urlencoded` payload. Attach encoding objects to a {@see MediaTypeBuilder} via its
+ * `encoding()` method.
  *
  * @see https://spec.openapis.org/oas/v3.1.0#encoding-object
  */
@@ -25,11 +25,9 @@ final class EncodingBuilder
     /**
      * Set the Content-Type used to encode the property value.
      *
-     * Defaults to `application/octet-stream` for binary properties or
-     * `text/plain` for other types when omitted.
+     * Defaults to `application/octet-stream` for binary properties or `text/plain` for other types when omitted.
      *
      * @param string $contentType MIME type string (e.g. `'image/png'`, `'application/json'`).
-     * @return self
      */
     public function contentType(string $contentType): self
     {
@@ -43,7 +41,6 @@ final class EncodingBuilder
      *
      * @param string        $name   Header name (e.g. `'Content-Disposition'`).
      * @param HeaderBuilder $header Configured header builder.
-     * @return self
      */
     public function header(string $name, HeaderBuilder $header): self
     {
@@ -63,7 +60,6 @@ final class EncodingBuilder
      * Set the serialization style for the property value.
      *
      * @param string $style OpenAPI style value (e.g. `'form'`, `'spaceDelimited'`, `'pipeDelimited'`).
-     * @return self
      */
     public function style(string $style): self
     {
@@ -76,7 +72,6 @@ final class EncodingBuilder
      * Control whether array/object values generate separate parameters for each value.
      *
      * @param bool $explode When `true`, array items or object properties are each serialized separately.
-     * @return self
      */
     public function explode(bool $explode = true): self
     {
@@ -89,7 +84,6 @@ final class EncodingBuilder
      * Allow reserved RFC 3986 characters to be included without percent-encoding.
      *
      * @param bool $allowReserved When `true`, characters such as `:/?#[]@` are passed through unencoded.
-     * @return self
      */
     public function allowReserved(bool $allowReserved = true): self
     {

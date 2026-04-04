@@ -5,9 +5,9 @@ namespace Cline\OpenApi\Enums;
 /**
  * Enumeration of OpenAPI parameter locations.
  *
- * Identifies where in the HTTP request a parameter is transmitted.
- * Used by {@see \Cline\OpenApi\Builders\ParameterBuilder} to populate
- * the `in` field and to automatically mark path parameters as required.
+ * Identifies where in the HTTP request a parameter is transmitted. Used by {@see
+ * \Cline\OpenApi\Builders\ParameterBuilder} to populate the `in` field and to automatically mark path parameters as
+ * required.
  *
  * @see https://spec.openapis.org/oas/v3.1.0#parameter-locations
  */

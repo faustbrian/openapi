@@ -9,11 +9,10 @@ use function sprintf;
 /**
  * Fluent builder for an OpenAPI Header Object.
  *
- * Describes a single HTTP response header or a header used in multipart
- * encoding. The schema is required and provided via the constructor.
+ * Describes a single HTTP response header or a header used in multipart encoding. The schema is required and provided
+ * via the constructor.
  *
- * ```php
- * $header = OpenApi::header(OpenApi::schema()->string()->format('uuid'))
+ * ```php $header = OpenApi::header(OpenApi::schema()->string()->format('uuid'))
  *     ->description('Unique request trace identifier.')
  *     ->required();
  * ```
@@ -24,8 +23,6 @@ final class HeaderBuilder
 {
     /**
      * Whether the header is required to be present in the response.
-     *
-     * @var bool
      */
     private bool $required = false;
 
@@ -49,7 +46,6 @@ final class HeaderBuilder
      * Mark the header as required.
      *
      * @param bool $required Pass `false` to explicitly mark as optional.
-     * @return self
      */
     public function required(bool $required = true): self
     {
@@ -62,7 +58,6 @@ final class HeaderBuilder
      * Set a description for the header.
      *
      * @param string $description CommonMark-compatible description.
-     * @return self
      */
     public function description(string $description): self
     {
@@ -75,7 +70,6 @@ final class HeaderBuilder
      * Mark the header as deprecated.
      *
      * @param bool $deprecated Pass `false` to explicitly un-mark as deprecated.
-     * @return self
      */
     public function deprecated(bool $deprecated = true): self
     {
@@ -88,7 +82,6 @@ final class HeaderBuilder
      * Set an inline example value for the header.
      *
      * @param mixed $value Example value compatible with the header's schema.
-     * @return self
      */
     public function example(mixed $value): self
     {
@@ -102,7 +95,6 @@ final class HeaderBuilder
      *
      * @param string $name          Display name for this example entry in the `examples` map.
      * @param string $referenceName Component name as registered in the OpenAPI document.
-     * @return self
      */
     public function exampleReference(string $name, string $referenceName): self
     {
@@ -122,7 +114,6 @@ final class HeaderBuilder
      * Deep-merge a raw array fragment into the header definition.
      *
      * @param array<string, mixed> $fragment Raw key-value pairs to merge.
-     * @return self
      */
     public function merge(array $fragment): self
     {
@@ -138,7 +129,6 @@ final class HeaderBuilder
      *
      * @param string $key   Field key, conventionally prefixed with `x-` for extensions.
      * @param mixed  $value Field value.
-     * @return self
      */
     public function extension(string $key, mixed $value): self
     {
@@ -150,8 +140,8 @@ final class HeaderBuilder
     /**
      * Serialize the header object to the array structure expected by the OpenAPI specification.
      *
-     * The `required` and `schema` fields are always appended last to ensure
-     * they are present in the output regardless of the order methods were called.
+     * The `required` and `schema` fields are always appended last to ensure they are present in the output regardless
+     * of the order methods were called.
      *
      * @return array<string, mixed>
      */

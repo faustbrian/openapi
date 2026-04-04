@@ -23,21 +23,15 @@ use function sprintf;
 /**
  * Artisan command that generates OpenAPI JSON documents for configured API versions.
  *
- * Reads version specifications from `config/openapi.php` under the `versions` key.
- * When a specific version is supplied it generates only that document; otherwise all
- * configured versions are generated. Documents are written to the configured output path
- * (default: `<base_path>/openapi/{version}.openapi.json`).
+ * Reads version specifications from `config/openapi.php` under the `versions` key. When a specific version is supplied
+ * it generates only that document; otherwise all configured versions are generated. Documents are written to the
+ * configured output path (default: `<base_path>/openapi/{version}.openapi.json`).
  *
- * Pass `--sync` or set `openapi.scaffold.sync_before_generate` to `true` in config to
- * refresh the scaffolded endpoint classes from the route table before generation.
+ * Pass `--sync` or set `openapi.scaffold.sync_before_generate` to `true` in config to refresh the scaffolded endpoint
+ * classes from the route table before generation.
  *
- * Usage:
- * ```
- * php artisan openapi:generate
- * php artisan openapi:generate v1
- * php artisan openapi:generate v1 --output=/path/to/v1.json
- * php artisan openapi:generate --sync
- * ```
+ * Usage: ``` php artisan openapi:generate php artisan openapi:generate v1 php artisan openapi:generate v1
+ * --output=/path/to/v1.json php artisan openapi:generate --sync ```
  */
 final class GenerateOpenApiCommand extends Command
 {
@@ -53,7 +47,7 @@ final class GenerateOpenApiCommand extends Command
     /**
      * Create the command with required services injected.
      *
-     * @param OpenApiGenerator       $generator  The Laravel-aware document generator with route binding.
+     * @param OpenApiGenerator        $generator  The Laravel-aware document generator with route binding.
      * @param RouteEndpointScaffolder $scaffolder Scaffolder used when `--sync` is requested.
      */
     public function __construct(
@@ -141,10 +135,10 @@ final class GenerateOpenApiCommand extends Command
     /**
      * Build the default output file path for the given version key.
      *
-     * Reads `openapi.output_path` from config, falling back to `<base_path>/openapi`.
-     * The file is named `{version}.openapi.json` inside the output directory.
+     * Reads `openapi.output_path` from config, falling back to `<base_path>/openapi`. The file is named
+     * `{version}.openapi.json` inside the output directory.
      *
-     * @param string $version Configured version key (e.g. `'v1'`).
+     * @param  string $version Configured version key (e.g. `'v1'`).
      * @return string Absolute path to the output file.
      */
     private function defaultOutputPath(string $version): string
@@ -177,10 +171,8 @@ final class GenerateOpenApiCommand extends Command
     /**
      * Determine whether the scaffold should be synced before generation.
      *
-     * Returns `true` when `--sync` is passed or when `openapi.scaffold.sync_before_generate`
-     * is enabled in the application config.
-     *
-     * @return bool
+     * Returns `true` when `--sync` is passed or when `openapi.scaffold.sync_before_generate` is enabled in the
+     * application config.
      */
     private function shouldSyncScaffold(): bool
     {

@@ -10,13 +10,10 @@ use function sprintf;
 /**
  * Fluent builder for an OpenAPI Media Type Object.
  *
- * Describes the schema, examples, and encoding for a specific MIME type
- * used in a request body or response body content map. Each entry in the
- * `content` map of a {@see RequestBodyBuilder} or {@see ResponseBuilder}
- * is a media type object.
+ * Describes the schema, examples, and encoding for a specific MIME type used in a request body or response body content
+ * map. Each entry in the `content` map of a {@see RequestBodyBuilder} or {@see ResponseBuilder} is a media type object.
  *
- * ```php
- * $mediaType = OpenApi::mediaType()
+ * ```php $mediaType = OpenApi::mediaType()
  *     ->schema(OpenApi::schema()->object()->property('id', OpenApi::schema()->integer()))
  *     ->example(['id' => 1]);
  * ```
@@ -35,8 +32,7 @@ final class MediaTypeBuilder
     /**
      * Set the schema that describes the media type's payload structure.
      *
-     * @param SchemaBuilder|Reference $schema Inline schema or `$ref` reference to a component schema.
-     * @return self
+     * @param Reference|SchemaBuilder $schema Inline schema or `$ref` reference to a component schema.
      */
     public function schema(SchemaBuilder|Reference $schema): self
     {
@@ -51,7 +47,6 @@ final class MediaTypeBuilder
      * Mutually exclusive with `exampleReference()` — only one example mechanism should be used.
      *
      * @param mixed $value Example value compatible with the media type's schema.
-     * @return self
      */
     public function example(mixed $value): self
     {
@@ -65,7 +60,6 @@ final class MediaTypeBuilder
      *
      * @param string $name          Display name for this example entry in the `examples` map.
      * @param string $referenceName Component name as registered under `components.examples`.
-     * @return self
      */
     public function exampleReference(string $name, string $referenceName): self
     {
@@ -84,13 +78,11 @@ final class MediaTypeBuilder
     /**
      * Add an encoding definition for a specific property in a multipart or form-encoded body.
      *
-     * Only applicable when the media type is `multipart/form-data` or
-     * `application/x-www-form-urlencoded`. The `$property` name must correspond
-     * to a property defined in the schema.
+     * Only applicable when the media type is `multipart/form-data` or `application/x-www-form-urlencoded`. The
+     * `$property` name must correspond to a property defined in the schema.
      *
      * @param string          $property Name of the schema property this encoding applies to.
      * @param EncodingBuilder $encoding Configured encoding builder for the property.
-     * @return self
      */
     public function encoding(string $property, EncodingBuilder $encoding): self
     {
@@ -111,7 +103,6 @@ final class MediaTypeBuilder
      *
      * @param string $key   Field key, conventionally prefixed with `x-` for extensions.
      * @param mixed  $value Field value.
-     * @return self
      */
     public function extension(string $key, mixed $value): self
     {

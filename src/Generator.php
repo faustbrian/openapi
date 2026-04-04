@@ -21,39 +21,32 @@ use function preg_match;
 /**
  * Assembles a complete OpenAPI 3.1 document from a version specification.
  *
- * Orchestrates the full document generation pipeline: resolves and invokes the
- * version specification, collects and processes schema and endpoint specifications,
- * merges generated components, applies document-level security, deep-merges any
- * extra fields, and validates that all `$ref` pointers resolve before returning
- * the immutable {@see Document}.
+ * Orchestrates the full document generation pipeline: resolves and invokes the version specification, collects and
+ * processes schema and endpoint specifications, merges generated components, applies document-level security,
+ * deep-merges any extra fields, and validates that all `$ref` pointers resolve before returning the immutable {@see
+ * Document}.
  *
- * ```php
- * $document = (new Generator())->generate(CustomersApiV1::class);
- * echo $document->toJson();
- * ```
+ * ```php $document = (new Generator())->generate(CustomersApiV1::class); echo $document->toJson(); ```
  */
 final class Generator
 {
     /**
      * Generate a complete OpenAPI document from the given version specification.
      *
-     * Accepts either a class-string (instantiated with no constructor arguments)
-     * or an already-constructed specification instance.
+     * Accepts either a class-string (instantiated with no constructor arguments) or an already-constructed
+     * specification instance.
      *
-     * The generation pipeline:
-     * 1. Resolve and invoke the version specification to obtain the version builder.
-     * 2. Resolve and describe all schema specifications into `components.schemas`.
-     * 3. Resolve and describe all endpoint specifications into `paths`.
-     * 4. Propagate document-level security to endpoints that don't declare their own.
-     * 5. Merge inline-generated schema components from endpoint response builders.
-     * 6. Deep-merge any extra fields declared on the version builder.
-     * 7. Validate that all `$ref` pointers resolve to declared components.
+     * The generation pipeline: 1. Resolve and invoke the version specification to obtain the version builder. 2.
+     * Resolve and describe all schema specifications into `components.schemas`. 3. Resolve and describe all endpoint
+     * specifications into `paths`. 4. Propagate document-level security to endpoints that don't declare their own. 5.
+     * Merge inline-generated schema components from endpoint response builders. 6. Deep-merge any extra fields declared
+     * on the version builder. 7. Validate that all `$ref` pointers resolve to declared components.
      *
-     * @param ApiVersionSpecificationInterface|class-string<ApiVersionSpecificationInterface> $version
-     *        Version specification instance or class-string to instantiate.
-     * @return Document The fully assembled, validated OpenAPI document.
-     * @throws DuplicateOperationIdException If two endpoints declare the same `operationId`.
-     * @throws UnresolvedReferenceException  If any `$ref` pointer cannot be resolved in the final document.
+     * @param  ApiVersionSpecificationInterface|class-string<ApiVersionSpecificationInterface> $version
+     *                                                                                                  Version specification instance or class-string to instantiate.
+     * @throws DuplicateOperationIdException                                                   If two endpoints declare the same `operationId`.
+     * @throws UnresolvedReferenceException                                                    If any `$ref` pointer cannot be resolved in the final document.
+     * @return Document                                                                        The fully assembled, validated OpenAPI document.
      */
     public function generate(string|ApiVersionSpecificationInterface $version): Document
     {
@@ -143,7 +136,6 @@ final class Generator
      * Resolve a version specification from a class-string or an existing instance.
      *
      * @param ApiVersionSpecificationInterface|class-string<ApiVersionSpecificationInterface> $version
-     * @return ApiVersionSpecificationInterface
      */
     private function resolveVersion(string|ApiVersionSpecificationInterface $version): ApiVersionSpecificationInterface
     {
@@ -158,7 +150,6 @@ final class Generator
      * Resolve an endpoint specification from a class-string or an existing instance.
      *
      * @param class-string<EndpointSpecificationInterface>|EndpointSpecificationInterface $endpoint
-     * @return EndpointSpecificationInterface
      */
     private function resolveEndpoint(string|EndpointSpecificationInterface $endpoint): EndpointSpecificationInterface
     {
@@ -173,7 +164,6 @@ final class Generator
      * Resolve a schema specification from a class-string or an existing instance.
      *
      * @param class-string<SchemaSpecificationInterface>|SchemaSpecificationInterface $schema
-     * @return SchemaSpecificationInterface
      */
     private function resolveSchema(string|SchemaSpecificationInterface $schema): SchemaSpecificationInterface
     {
@@ -187,11 +177,10 @@ final class Generator
     /**
      * Assert that every `$ref` pointer in the document resolves to a declared component.
      *
-     * Collects all `$ref` values recursively and validates each against the
-     * `components` section. Only internal `#/components/{type}/{name}` references
-     * are supported; external or relative references throw immediately.
+     * Collects all `$ref` values recursively and validates each against the `components` section. Only internal
+     * `#/components/{type}/{name}` references are supported; external or relative references throw immediately.
      *
-     * @param array<string, mixed> $document Fully assembled document array.
+     * @param  array<string, mixed>         $document Fully assembled document array.
      * @throws UnresolvedReferenceException If any reference cannot be resolved.
      */
     private function assertReferencesResolved(array $document): void

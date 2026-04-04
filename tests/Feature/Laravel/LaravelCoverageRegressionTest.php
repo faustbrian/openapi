@@ -27,8 +27,8 @@ use Tests\Fixtures\Laravel\Requests\ListCustomersRequest;
 use Tests\Fixtures\Laravel\Requests\WrongCustomersRequest;
 use Tests\Fixtures\Laravel\Specifications\CustomersApiVersion;
 use Tests\Fixtures\Laravel\Specifications\GeneratedCustomersApiVersion;
-
-
+use Tests\Generated\OpenApi\GeneratedOpenApiEndpointRegistry;
+use Tests\Generated\OpenApi\GeneratedOpenApiSchemaRegistry;
 
 it('covers route binding resolver success and failure branches', function (): void {
     Route::get('/customers/method', [MethodCustomersController::class, 'index'])
@@ -228,7 +228,8 @@ it('describes generated endpoints with defaults parameters and fragments', funct
     ];
 
     $operation = GeneratedEndpointDescriber::describe(
-        new EndpointBuilder(), $definition
+        new EndpointBuilder(),
+        $definition,
     )->toArray();
     $parameters = is_array($operation['parameters'] ?? null) ? $operation['parameters'] : [];
     $requestBody = is_array($operation['requestBody'] ?? null) ? $operation['requestBody'] : [];
@@ -409,8 +410,8 @@ it('covers generator and command branches for duplicate refs and sync flows', fu
     config()->set('openapi.scaffold.output_path', $scaffoldPath.'/OpenApi');
     config()->set('openapi.scaffold.base_namespace', 'Tests\\Generated\\OpenApi');
     config()->set('openapi.scaffold.endpoint_namespace', 'Tests\\Generated\\OpenApi\\Endpoints');
-    config()->set('openapi.scaffold.endpoint_registry_class', 'Tests\\Generated\\OpenApi\\GeneratedOpenApiEndpointRegistry');
-    config()->set('openapi.scaffold.schema_registry_class', 'Tests\\Generated\\OpenApi\\GeneratedOpenApiSchemaRegistry');
+    config()->set('openapi.scaffold.endpoint_registry_class', GeneratedOpenApiEndpointRegistry::class);
+    config()->set('openapi.scaffold.schema_registry_class', GeneratedOpenApiSchemaRegistry::class);
 
     expect(Artisan::call('openapi:generate'))->toBe(GenerateOpenApiCommand::SUCCESS)
         ->and(file_exists($outputPath.'/customers.openapi.json'))->toBeTrue()

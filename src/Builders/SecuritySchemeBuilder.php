@@ -7,12 +7,10 @@ use Cline\OpenApi\Enums\SecuritySchemeType;
 /**
  * Fluent builder for an OpenAPI Security Scheme Object.
  *
- * Configures a reusable security scheme to be registered under
- * `components.securitySchemes`. The scheme type — HTTP, API key, mutual TLS,
- * OAuth 2.0, or OpenID Connect — is required and provided via the constructor.
+ * Configures a reusable security scheme to be registered under `components.securitySchemes`. The scheme type — HTTP,
+ * API key, mutual TLS, OAuth 2.0, or OpenID Connect — is required and provided via the constructor.
  *
- * ```php
- * $scheme = OpenApi::securityScheme(SecuritySchemeType::Http)
+ * ```php $scheme = OpenApi::securityScheme(SecuritySchemeType::Http)
  *     ->scheme('bearer')
  *     ->bearerFormat('JWT')
  *     ->description('Authenticate with a JWT issued by the authorization server.');
@@ -47,7 +45,6 @@ final class SecuritySchemeBuilder
      * Common values: `'bearer'`, `'basic'`, `'digest'`.
      *
      * @param string $scheme HTTP authentication scheme as registered in the IANA registry.
-     * @return self
      */
     public function scheme(string $scheme): self
     {
@@ -60,7 +57,6 @@ final class SecuritySchemeBuilder
      * Set a description of the security scheme, accepting CommonMark.
      *
      * @param string $description Human-readable explanation of the scheme and how to obtain credentials.
-     * @return self
      */
     public function description(string $description): self
     {
@@ -73,7 +69,6 @@ final class SecuritySchemeBuilder
      * Set the name of the API key for `apiKey` type schemes.
      *
      * @param string $name Header or query parameter name carrying the API key.
-     * @return self
      */
     public function name(string $name): self
     {
@@ -88,7 +83,6 @@ final class SecuritySchemeBuilder
      * Allowed values: `'header'`, `'query'`, `'cookie'`.
      *
      * @param string $location Location where the API key is passed.
-     * @return self
      */
     public function in(string $location): self
     {
@@ -101,7 +95,6 @@ final class SecuritySchemeBuilder
      * Set the bearer token format hint for `http` type schemes using `bearer`.
      *
      * @param string $bearerFormat Format hint for tooling (e.g. `'JWT'`).
-     * @return self
      */
     public function bearerFormat(string $bearerFormat): self
     {
@@ -114,7 +107,6 @@ final class SecuritySchemeBuilder
      * Set the OpenID Connect URL for `openIdConnect` type schemes.
      *
      * @param string $openIdConnectUrl URL to the OpenID Connect discovery document.
-     * @return self
      */
     public function openIdConnectUrl(string $openIdConnectUrl): self
     {
@@ -127,7 +119,6 @@ final class SecuritySchemeBuilder
      * Set the OAuth 2.0 flows for `oauth2` type schemes.
      *
      * @param OAuthFlowsBuilder $flows Configured flows builder containing one or more flow types.
-     * @return self
      */
     public function flows(OAuthFlowsBuilder $flows): self
     {

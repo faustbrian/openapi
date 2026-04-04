@@ -5,12 +5,11 @@ namespace Cline\OpenApi\Builders;
 /**
  * Fluent builder for an OpenAPI OAuth Flows Object.
  *
- * Groups the supported OAuth 2.0 authorization flows for a security scheme of
- * type `oauth2`. Each flow type — implicit, password, clientCredentials, and
- * authorizationCode — is optional and configured via its own {@see OAuthFlowBuilder}.
+ * Groups the supported OAuth 2.0 authorization flows for a security scheme of type `oauth2`. Each flow type —
+ * implicit, password, clientCredentials, and authorizationCode — is optional and configured via its own {@see
+ * OAuthFlowBuilder}.
  *
- * ```php
- * $flows = OpenApi::oauthFlows()
+ * ```php $flows = OpenApi::oauthFlows()
  *     ->authorizationCode(
  *         OpenApi::oauthFlow()
  *             ->authorizationUrl('https://auth.example.com/authorize')
@@ -34,7 +33,6 @@ final class OAuthFlowsBuilder
      * Configure the implicit OAuth flow.
      *
      * @param OAuthFlowBuilder $flow Configured flow builder with scopes and authorization URL.
-     * @return self
      */
     public function implicit(OAuthFlowBuilder $flow): self
     {
@@ -47,7 +45,6 @@ final class OAuthFlowsBuilder
      * Configure the resource owner password credentials flow.
      *
      * @param OAuthFlowBuilder $flow Configured flow builder with scopes, authorization URL, and token URL.
-     * @return self
      */
     public function password(OAuthFlowBuilder $flow): self
     {
@@ -60,7 +57,6 @@ final class OAuthFlowsBuilder
      * Configure the client credentials flow.
      *
      * @param OAuthFlowBuilder $flow Configured flow builder with scopes and token URL.
-     * @return self
      */
     public function clientCredentials(OAuthFlowBuilder $flow): self
     {
@@ -73,7 +69,6 @@ final class OAuthFlowsBuilder
      * Configure the authorization code flow.
      *
      * @param OAuthFlowBuilder $flow Configured flow builder with scopes, authorization URL, and token URL.
-     * @return self
      */
     public function authorizationCode(OAuthFlowBuilder $flow): self
     {

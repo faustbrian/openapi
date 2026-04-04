@@ -7,12 +7,10 @@ use function is_array;
 /**
  * Fluent builder for an OpenAPI Discriminator Object.
  *
- * The discriminator aids in polymorphic schema composition by specifying which
- * property in a JSON object determines the concrete schema to apply. Used in
- * conjunction with `oneOf`, `anyOf`, or `allOf` keywords.
+ * The discriminator aids in polymorphic schema composition by specifying which property in a JSON object determines the
+ * concrete schema to apply. Used in conjunction with `oneOf`, `anyOf`, or `allOf` keywords.
  *
- * ```php
- * $schema = OpenApi::schema()
+ * ```php $schema = OpenApi::schema()
  *     ->oneOf(OpenApi::ref('Cat'), OpenApi::ref('Dog'))
  *     ->discriminatorObject(
  *         OpenApi::discriminator('petType')
@@ -48,7 +46,6 @@ final class DiscriminatorBuilder
      * @param string $value     The discriminator property value (e.g. `'cat'`).
      * @param string $reference JSON Pointer or URI reference to the target schema
      *                          (e.g. `'#/components/schemas/Cat'`).
-     * @return self
      */
     public function mapping(string $value, string $reference): self
     {

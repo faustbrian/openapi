@@ -12,12 +12,10 @@ use function sprintf;
 /**
  * Fluent builder for an OpenAPI Parameter Object.
  *
- * Describes a single operation parameter identified by its name and location.
- * Path parameters are automatically marked as required. Supports inline schemas,
- * component schema references, and the full serialization style vocabulary.
+ * Describes a single operation parameter identified by its name and location. Path parameters are automatically marked
+ * as required. Supports inline schemas, component schema references, and the full serialization style vocabulary.
  *
- * ```php
- * $pageParam = OpenApi::parameter('page', ParameterLocation::Query)
+ * ```php $pageParam = OpenApi::parameter('page', ParameterLocation::Query)
  *     ->description('Page number for pagination.')
  *     ->schema(OpenApi::schema()->integer()->minimum(1)->default(1));
  * ```
@@ -29,8 +27,8 @@ final class ParameterBuilder
     /**
      * Accumulated parameter definition fields.
      *
-     * Pre-populated with `name`, `in`, and `required` by the constructor.
-     * Path parameters are required by default per the OpenAPI specification.
+     * Pre-populated with `name`, `in`, and `required` by the constructor. Path parameters are required by default per
+     * the OpenAPI specification.
      *
      * @var array<string, mixed>
      */
@@ -39,8 +37,7 @@ final class ParameterBuilder
     /**
      * Create a parameter builder for the given name and location.
      *
-     * Path parameters are automatically marked `required: true` as mandated
-     * by the OpenAPI specification.
+     * Path parameters are automatically marked `required: true` as mandated by the OpenAPI specification.
      *
      * @param string            $name     Parameter name as it appears in the path template or query string.
      * @param ParameterLocation $location Location of the parameter: path, query, header, or cookie.
@@ -58,7 +55,6 @@ final class ParameterBuilder
      * Set a description for the parameter, accepting CommonMark.
      *
      * @param string $description Human-readable explanation of the parameter's purpose and expected values.
-     * @return self
      */
     public function description(string $description): self
     {
@@ -73,7 +69,6 @@ final class ParameterBuilder
      * Path parameters ignore this and remain required regardless.
      *
      * @param bool $required Pass `false` to explicitly mark as optional.
-     * @return self
      */
     public function required(bool $required = true): self
     {
@@ -86,7 +81,6 @@ final class ParameterBuilder
      * Mark the parameter as deprecated.
      *
      * @param bool $deprecated Pass `false` to explicitly un-mark as deprecated.
-     * @return self
      */
     public function deprecated(bool $deprecated = true): self
     {
@@ -101,7 +95,6 @@ final class ParameterBuilder
      * Applicable only for query parameters.
      *
      * @param bool $allowEmptyValue Pass `false` to disallow empty values.
-     * @return self
      */
     public function allowEmptyValue(bool $allowEmptyValue = true): self
     {
@@ -113,11 +106,9 @@ final class ParameterBuilder
     /**
      * Allow reserved characters in the parameter value without percent-encoding.
      *
-     * Applicable only for query parameters. Corresponds to the RFC 3986
-     * reserved character set.
+     * Applicable only for query parameters. Corresponds to the RFC 3986 reserved character set.
      *
      * @param bool $allowReserved Pass `false` to require percent-encoding.
-     * @return self
      */
     public function allowReserved(bool $allowReserved = true): self
     {
@@ -129,11 +120,10 @@ final class ParameterBuilder
     /**
      * Set the serialization style for the parameter value.
      *
-     * Common values: `'simple'`, `'form'`, `'matrix'`, `'label'`,
-     * `'spaceDelimited'`, `'pipeDelimited'`, `'deepObject'`.
+     * Common values: `'simple'`, `'form'`, `'matrix'`, `'label'`, `'spaceDelimited'`, `'pipeDelimited'`,
+     * `'deepObject'`.
      *
      * @param string $style Serialization style identifier.
-     * @return self
      */
     public function style(string $style): self
     {
@@ -146,7 +136,6 @@ final class ParameterBuilder
      * Control whether array or object values are exploded into separate parameters.
      *
      * @param bool $explode Pass `false` to serialize arrays/objects as a single value.
-     * @return self
      */
     public function explode(bool $explode = true): self
     {
@@ -158,8 +147,7 @@ final class ParameterBuilder
     /**
      * Set the schema that describes the parameter's type and constraints.
      *
-     * @param SchemaBuilder|Reference $schema Inline schema or `$ref` reference to a component schema.
-     * @return self
+     * @param Reference|SchemaBuilder $schema Inline schema or `$ref` reference to a component schema.
      */
     public function schema(SchemaBuilder|Reference $schema): self
     {
@@ -172,7 +160,6 @@ final class ParameterBuilder
      * Set an inline example value for the parameter.
      *
      * @param mixed $value Example value compatible with the parameter's schema.
-     * @return self
      */
     public function example(mixed $value): self
     {
@@ -186,7 +173,6 @@ final class ParameterBuilder
      *
      * @param string $name          Display name for this example entry in the `examples` map.
      * @param string $referenceName Component name as registered under `components.examples`.
-     * @return self
      */
     public function exampleReference(string $name, string $referenceName): self
     {
@@ -205,12 +191,11 @@ final class ParameterBuilder
     /**
      * Set the content map for complex parameter serialization.
      *
-     * Use as an alternative to `schema()` when the parameter's serialization
-     * requires a media type object. The map must contain exactly one entry.
+     * Use as an alternative to `schema()` when the parameter's serialization requires a media type object. The map must
+     * contain exactly one entry.
      *
-     * @param string            $contentType MIME type for this content entry (e.g. `'application/json'`).
-     * @param MediaTypeBuilder  $mediaType   Configured media type builder.
-     * @return self
+     * @param string           $contentType MIME type for this content entry (e.g. `'application/json'`).
+     * @param MediaTypeBuilder $mediaType   Configured media type builder.
      */
     public function content(string $contentType, MediaTypeBuilder $mediaType): self
     {
@@ -230,7 +215,6 @@ final class ParameterBuilder
      * Deep-merge a raw array fragment into the parameter definition.
      *
      * @param array<string, mixed> $fragment Raw key-value pairs to merge.
-     * @return self
      */
     public function merge(array $fragment): self
     {
@@ -246,7 +230,6 @@ final class ParameterBuilder
      *
      * @param string $key   Field key, conventionally prefixed with `x-` for extensions.
      * @param mixed  $value Field value.
-     * @return self
      */
     public function extension(string $key, mixed $value): self
     {

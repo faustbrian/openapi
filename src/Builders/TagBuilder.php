@@ -5,13 +5,11 @@ namespace Cline\OpenApi\Builders;
 /**
  * Fluent builder for an OpenAPI Tag Object.
  *
- * Defines a tag used to group operations in the root `tags` array of the
- * OpenAPI document. Tags referenced by operations without a corresponding root
- * tag declaration are allowed, but explicit declarations enable descriptions
+ * Defines a tag used to group operations in the root `tags` array of the OpenAPI document. Tags referenced by
+ * operations without a corresponding root tag declaration are allowed, but explicit declarations enable descriptions
  * and external documentation links to appear in generated API documentation.
  *
- * ```php
- * $tag = OpenApi::tag('Customers')
+ * ```php $tag = OpenApi::tag('Customers')
  *     ->description('Operations for managing customer records.')
  *     ->externalDocs(OpenApi::externalDocs('Customer guide', 'https://docs.example.com/customers'));
  * ```
@@ -43,7 +41,6 @@ final class TagBuilder
      * Set a description for the tag, accepting CommonMark.
      *
      * @param string $description Human-readable explanation of what operations in this tag represent.
-     * @return self
      */
     public function description(string $description): self
     {
@@ -56,7 +53,6 @@ final class TagBuilder
      * Attach a link to external documentation for this tag.
      *
      * @param ExternalDocsBuilder $externalDocs Configured external documentation builder.
-     * @return self
      */
     public function externalDocs(ExternalDocsBuilder $externalDocs): self
     {

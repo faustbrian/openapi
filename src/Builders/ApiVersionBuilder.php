@@ -11,26 +11,21 @@ use function is_array;
 /**
  * Fluent builder for the top-level OpenAPI version document.
  *
- * Collects all configuration for a single API version — info metadata, servers,
- * security schemes, reusable components, endpoint specifications, and schema
- * specifications — and exposes them to the {@see \Cline\OpenApi\Generator} for
- * assembly into a complete OpenAPI 3.1 document.
+ * Collects all configuration for a single API version — info metadata, servers, security schemes, reusable
+ * components, endpoint specifications, and schema specifications — and exposes them to the {@see
+ * \Cline\OpenApi\Generator} for assembly into a complete OpenAPI 3.1 document.
  *
- * Intended to be used inside an {@see \Cline\OpenApi\Contracts\ApiVersionSpecificationInterface}
- * implementation, where the `describe` method receives a fresh instance of this
- * builder and returns it after configuration.
+ * Intended to be used inside an {@see \Cline\OpenApi\Contracts\ApiVersionSpecificationInterface} implementation, where
+ * the `describe` method receives a fresh instance of this builder and returns it after configuration.
  *
- * ```php
- * public function describe(ApiVersionBuilder $version): ApiVersionBuilder
- * {
+ * ```php public function describe(ApiVersionBuilder $version): ApiVersionBuilder {
  *     return $version
  *         ->title('Customers API')
  *         ->version('1.0.0')
  *         ->server('https://api.example.com')
  *         ->endpoint(ListCustomersEndpoint::class)
  *         ->securityScheme('bearerAuth', OpenApi::securityScheme(SecuritySchemeType::Http)->scheme('bearer'));
- * }
- * ```
+ * } ```
  */
 final class ApiVersionBuilder
 {
@@ -63,8 +58,7 @@ final class ApiVersionBuilder
     private array $securitySchemes = [];
 
     /**
-     * Global security requirements applied to all operations that do not declare
-     * their own `security` field.
+     * Global security requirements applied to all operations that do not declare their own `security` field.
      *
      * @var list<array<string, list<string>>>
      */
@@ -85,16 +79,15 @@ final class ApiVersionBuilder
     private array $endpoints = [];
 
     /**
-     * Reusable component definitions to merge under `components`, keyed by
-     * component type (e.g. `'schemas'`, `'responses'`, `'parameters'`).
+     * Reusable component definitions to merge under `components`, keyed by component type (e.g. `'schemas'`,
+     * `'responses'`, `'parameters'`).
      *
      * @var array<string, array<string, mixed>>
      */
     private array $components = [];
 
     /**
-     * Extra top-level fields merged directly into the document (e.g. `tags`,
-     * `externalDocs`, `webhooks`).
+     * Extra top-level fields merged directly into the document (e.g. `tags`, `externalDocs`, `webhooks`).
      *
      * @var array<string, mixed>
      */
@@ -104,7 +97,6 @@ final class ApiVersionBuilder
      * Set the API title in the `info` object.
      *
      * @param string $title Human-readable name of the API.
-     * @return self
      */
     public function title(string $title): self
     {
@@ -114,11 +106,10 @@ final class ApiVersionBuilder
     }
 
     /**
-     * Set the full `info` object from an {@see InfoBuilder} instance, replacing
-     * any fields previously set via shorthand methods such as `title()` or `version()`.
+     * Set the full `info` object from an {@see InfoBuilder} instance, replacing any fields previously set via shorthand
+     * methods such as `title()` or `version()`.
      *
      * @param InfoBuilder $info Fully configured info builder.
-     * @return self
      */
     public function infoObject(InfoBuilder $info): self
     {
@@ -131,7 +122,6 @@ final class ApiVersionBuilder
      * Set the API version string in the `info` object.
      *
      * @param string $version SemVer or date-based version string (e.g. `'1.0.0'`).
-     * @return self
      */
     public function version(string $version): self
     {
@@ -144,7 +134,6 @@ final class ApiVersionBuilder
      * Set the API description in the `info` object.
      *
      * @param string $description CommonMark-compatible description of the API.
-     * @return self
      */
     public function description(string $description): self
     {
@@ -159,7 +148,6 @@ final class ApiVersionBuilder
      * @param string $url         Absolute or relative URL of the server.
      * @param string $description Optional human-readable label for the server. Omitted from
      *                            the output when empty.
-     * @return self
      */
     public function server(string $url, string $description = ''): self
     {
@@ -178,7 +166,6 @@ final class ApiVersionBuilder
      * Add a fully configured server object to the document's `servers` array.
      *
      * @param ServerBuilder $server Configured server builder.
-     * @return self
      */
     public function serverObject(ServerBuilder $server): self
     {
@@ -192,7 +179,6 @@ final class ApiVersionBuilder
      *
      * @param string        $name   The key used to reference this header within the components object.
      * @param HeaderBuilder $header Configured header builder.
-     * @return self
      */
     public function header(string $name, HeaderBuilder $header): self
     {
@@ -206,7 +192,6 @@ final class ApiVersionBuilder
      *
      * @param string                $name           The key used to reference this scheme in security requirement objects.
      * @param SecuritySchemeBuilder $securityScheme Configured security scheme builder.
-     * @return self
      */
     public function securityScheme(string $name, SecuritySchemeBuilder $securityScheme): self
     {
@@ -222,7 +207,6 @@ final class ApiVersionBuilder
      *
      * @param string       $name   The name of a security scheme registered via `securityScheme()`.
      * @param list<string> $scopes Required OAuth scopes; use an empty array for non-OAuth schemes.
-     * @return self
      */
     public function securityRequirement(string $name, array $scopes = []): self
     {
@@ -235,7 +219,6 @@ final class ApiVersionBuilder
      * Add a global security requirement from a {@see SecurityRequirementBuilder} instance.
      *
      * @param SecurityRequirementBuilder $securityRequirement Configured security requirement builder.
-     * @return self
      */
     public function securityRequirementObject(SecurityRequirementBuilder $securityRequirement): self
     {
@@ -247,11 +230,9 @@ final class ApiVersionBuilder
     /**
      * Register a schema specification to be resolved and added to `components.schemas`.
      *
-     * Accepts either a class name (instantiated lazily during generation) or an
-     * already-constructed instance.
+     * Accepts either a class name (instantiated lazily during generation) or an already-constructed instance.
      *
      * @param class-string<SchemaSpecificationInterface>|SchemaSpecificationInterface $schema
-     * @return self
      */
     public function schema(string|SchemaSpecificationInterface $schema): self
     {
@@ -263,11 +244,9 @@ final class ApiVersionBuilder
     /**
      * Register an endpoint specification to be resolved and included as a path operation.
      *
-     * Accepts either a class name (instantiated lazily during generation) or an
-     * already-constructed instance.
+     * Accepts either a class name (instantiated lazily during generation) or an already-constructed instance.
      *
      * @param class-string<EndpointSpecificationInterface>|EndpointSpecificationInterface $endpoint
-     * @return self
      */
     public function endpoint(string|EndpointSpecificationInterface $endpoint): self
     {
@@ -280,7 +259,6 @@ final class ApiVersionBuilder
      * Set the top-level `externalDocs` field.
      *
      * @param ExternalDocsBuilder $externalDocs Configured external documentation builder.
-     * @return self
      */
     public function externalDocs(ExternalDocsBuilder $externalDocs): self
     {
@@ -293,7 +271,6 @@ final class ApiVersionBuilder
      * Append a tag definition to the top-level `tags` array.
      *
      * @param TagBuilder $tag Configured tag builder.
-     * @return self
      */
     public function tag(TagBuilder $tag): self
     {
@@ -312,14 +289,12 @@ final class ApiVersionBuilder
     /**
      * Add a webhook as a single-operation path item under the `webhooks` map.
      *
-     * This is a shorthand that wraps the operation in a new {@see PathItemBuilder}.
-     * Use `webhookPathItem()` when you need to attach multiple methods or shared
-     * parameters to the same webhook path.
+     * This is a shorthand that wraps the operation in a new {@see PathItemBuilder}. Use `webhookPathItem()` when you
+     * need to attach multiple methods or shared parameters to the same webhook path.
      *
      * @param string           $name      The webhook name key in the `webhooks` map.
      * @param string           $method    HTTP method string (e.g. `'post'`).
      * @param OperationBuilder $operation Configured operation builder.
-     * @return self
      */
     public function webhook(string $name, string $method, OperationBuilder $operation): self
     {
@@ -334,7 +309,6 @@ final class ApiVersionBuilder
      *
      * @param string          $name     The webhook name key in the `webhooks` map.
      * @param PathItemBuilder $pathItem Configured path item builder.
-     * @return self
      */
     public function webhookPathItem(string $name, PathItemBuilder $pathItem): self
     {
@@ -355,7 +329,6 @@ final class ApiVersionBuilder
      *
      * @param string        $name   The component name used in `$ref` pointers.
      * @param SchemaBuilder $schema Configured schema builder.
-     * @return self
      */
     public function schemaComponent(string $name, SchemaBuilder $schema): self
     {
@@ -367,7 +340,6 @@ final class ApiVersionBuilder
      *
      * @param string             $name        The component name used in `$ref` pointers.
      * @param RequestBodyBuilder $requestBody Configured request body builder.
-     * @return self
      */
     public function requestBodyComponent(string $name, RequestBodyBuilder $requestBody): self
     {
@@ -379,7 +351,6 @@ final class ApiVersionBuilder
      *
      * @param string         $name    The component name used in `$ref` pointers.
      * @param ExampleBuilder $example Configured example builder.
-     * @return self
      */
     public function exampleComponent(string $name, ExampleBuilder $example): self
     {
@@ -391,7 +362,6 @@ final class ApiVersionBuilder
      *
      * @param string      $name The component name used in `$ref` pointers.
      * @param LinkBuilder $link Configured link builder.
-     * @return self
      */
     public function linkComponent(string $name, LinkBuilder $link): self
     {
@@ -403,7 +373,6 @@ final class ApiVersionBuilder
      *
      * @param string          $name     The component name used in `$ref` pointers.
      * @param ResponseBuilder $response Configured response builder.
-     * @return self
      */
     public function responseComponent(string $name, ResponseBuilder $response): self
     {
@@ -415,7 +384,6 @@ final class ApiVersionBuilder
      *
      * @param string           $name      The component name used in `$ref` pointers.
      * @param ParameterBuilder $parameter Configured parameter builder.
-     * @return self
      */
     public function parameterComponent(string $name, ParameterBuilder $parameter): self
     {
@@ -427,7 +395,6 @@ final class ApiVersionBuilder
      *
      * @param string          $name     The component name used in `$ref` pointers.
      * @param CallbackBuilder $callback Configured callback builder.
-     * @return self
      */
     public function callbackComponent(string $name, CallbackBuilder $callback): self
     {
@@ -437,14 +404,12 @@ final class ApiVersionBuilder
     /**
      * Register an arbitrary reusable definition under a named component type.
      *
-     * This is the underlying method used by all typed component helpers. Use it
-     * directly when you need to add a component type not covered by the named
-     * methods (e.g. `'pathItems'`).
+     * This is the underlying method used by all typed component helpers. Use it directly when you need to add a
+     * component type not covered by the named methods (e.g. `'pathItems'`).
      *
      * @param string               $type       The component sub-object key (e.g. `'schemas'`, `'responses'`).
      * @param string               $name       The component name used in `$ref` pointers.
      * @param array<string, mixed> $definition The serialized component definition.
-     * @return self
      */
     public function component(string $type, string $name, array $definition): self
     {
@@ -458,11 +423,10 @@ final class ApiVersionBuilder
     /**
      * Deep-merge a raw array fragment into the extra top-level fields.
      *
-     * Useful for adding vendor extensions or spec fields not covered by the
-     * typed builder methods. Existing keys are overwritten recursively.
+     * Useful for adding vendor extensions or spec fields not covered by the typed builder methods. Existing keys are
+     * overwritten recursively.
      *
      * @param array<string, mixed> $fragment Raw key-value pairs to merge.
-     * @return self
      */
     public function merge(array $fragment): self
     {

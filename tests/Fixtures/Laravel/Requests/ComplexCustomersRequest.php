@@ -18,7 +18,7 @@ final class ComplexCustomersRequest extends FormRequest
     {
         return [
             'customer_id' => ['required', 'uuid'],
-            'status' => 'nullable|in:active,inactive',
+            'status' => ['nullable', 'in:active,inactive'],
             'filter.token_id' => ['required', 'integer'],
             'filters' => ['array'],
             'filters.*.name' => ['required', 'string', 'max:20'],

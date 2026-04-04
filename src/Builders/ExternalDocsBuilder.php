@@ -5,13 +5,10 @@ namespace Cline\OpenApi\Builders;
 /**
  * Fluent builder for an OpenAPI External Documentation Object.
  *
- * Attaches a link to additional external documentation to a schema, operation,
- * tag, or the root API document. The description is omitted from the output
- * when an empty string is provided.
+ * Attaches a link to additional external documentation to a schema, operation, tag, or the root API document. The
+ * description is omitted from the output when an empty string is provided.
  *
- * ```php
- * $externalDocs = OpenApi::externalDocs('Find more information here.', 'https://docs.example.com');
- * ```
+ * ```php $externalDocs = OpenApi::externalDocs('Find more information here.', 'https://docs.example.com'); ```
  *
  * @see https://spec.openapis.org/oas/v3.1.0#external-documentation-object
  */

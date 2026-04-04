@@ -9,9 +9,9 @@ use Override;
 /**
  * Artisan command that regenerates scaffolded OpenAPI endpoint specification classes from named routes.
  *
- * Delegates entirely to {@see RouteEndpointScaffolder::generate()}, which introspects the
- * application route table and writes endpoint spec classes, a schema registry, and an endpoint
- * registry to the configured output path. Existing files are overwritten unconditionally.
+ * Delegates entirely to {@see RouteEndpointScaffolder::generate()}, which introspects the application route table and
+ * writes endpoint spec classes, a schema registry, and an endpoint registry to the configured output path. Existing
+ * files are overwritten unconditionally.
  *
  * This command is also invoked automatically by `openapi:generate --sync`.
  */

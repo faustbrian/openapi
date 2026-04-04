@@ -10,12 +10,10 @@ use function is_array;
 /**
  * Fluent builder for an OpenAPI Request Body Object.
  *
- * Describes the body of an HTTP request, including its MIME type, schema,
- * and whether it is required. The `jsonContent()` convenience method handles
- * the common `application/json` case with optional inline examples.
+ * Describes the body of an HTTP request, including its MIME type, schema, and whether it is required. The
+ * `jsonContent()` convenience method handles the common `application/json` case with optional inline examples.
  *
- * ```php
- * $body = OpenApi::requestBody()
+ * ```php $body = OpenApi::requestBody()
  *     ->required()
  *     ->jsonContent(OpenApi::ref('CreateCustomerRequest'));
  * ```
@@ -35,7 +33,6 @@ final class RequestBodyBuilder
      * Set a description of the request body, accepting CommonMark.
      *
      * @param string $description Human-readable explanation of the expected body.
-     * @return self
      */
     public function description(string $description): self
     {
@@ -51,7 +48,6 @@ final class RequestBodyBuilder
      *
      * @param string           $contentType MIME type (e.g. `'application/json'`, `'multipart/form-data'`).
      * @param MediaTypeBuilder $mediaType   Configured media type builder for this content type.
-     * @return self
      */
     public function content(string $contentType, MediaTypeBuilder $mediaType): self
     {
@@ -71,7 +67,6 @@ final class RequestBodyBuilder
      * Mark the request body as required.
      *
      * @param bool $required Pass `false` to explicitly mark as optional.
-     * @return self
      */
     public function required(bool $required = true): self
     {
@@ -84,7 +79,6 @@ final class RequestBodyBuilder
      * Deep-merge a raw array fragment into the request body definition.
      *
      * @param array<string, mixed> $fragment Raw key-value pairs to merge.
-     * @return self
      */
     public function merge(array $fragment): self
     {
@@ -100,7 +94,6 @@ final class RequestBodyBuilder
      *
      * @param string $key   Field key, conventionally prefixed with `x-` for extensions.
      * @param mixed  $value Field value.
-     * @return self
      */
     public function extension(string $key, mixed $value): self
     {
@@ -112,14 +105,12 @@ final class RequestBodyBuilder
     /**
      * Convenience method to add a JSON content entry with an optional inline examples map.
      *
-     * Builds a `content` entry for the given content type using the provided schema
-     * and example values. Examples are wrapped in `{"value": ...}` objects as required
-     * by the OpenAPI specification.
+     * Builds a `content` entry for the given content type using the provided schema and example values. Examples are
+     * wrapped in `{"value": ...}` objects as required by the OpenAPI specification.
      *
-     * @param SchemaBuilder|Reference $schema      Schema for the JSON payload.
+     * @param Reference|SchemaBuilder $schema      Schema for the JSON payload.
      * @param string                  $contentType MIME type; defaults to `'application/json'`.
      * @param array<string, mixed>    $examples    Named example values keyed by example name.
-     * @return self
      */
     public function jsonContent(
         SchemaBuilder|Reference $schema,

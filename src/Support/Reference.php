@@ -7,18 +7,13 @@ use function sprintf;
 /**
  * Represents an OpenAPI `$ref` pointer to a named component in the components object.
  *
- * Used wherever the OpenAPI specification permits a JSON Reference (`$ref`) in place of
- * an inline object — for example, referencing a shared schema, response, or parameter
- * defined under `#/components`. Produces a single-key array `['$ref' => '...']` that
- * serialises directly into valid OpenAPI JSON or YAML.
+ * Used wherever the OpenAPI specification permits a JSON Reference (`$ref`) in place of an inline object — for
+ * example, referencing a shared schema, response, or parameter defined under `#/components`. Produces a single-key
+ * array `['$ref' => '...']` that serialises directly into valid OpenAPI JSON or YAML.
  *
- * ```php
- * $ref = OpenApi::ref('CreateCustomerRequest');
- * // Resolves to: #/components/schemas/CreateCustomerRequest
+ * ```php $ref = OpenApi::ref('CreateCustomerRequest'); // Resolves to: #/components/schemas/CreateCustomerRequest
  *
- * $ref = OpenApi::ref('NotFound', 'responses');
- * // Resolves to: #/components/responses/NotFound
- * ```
+ * $ref = OpenApi::ref('NotFound', 'responses'); // Resolves to: #/components/responses/NotFound ```
  *
  * @psalm-immutable
  */
@@ -43,8 +38,8 @@ final readonly class Reference
     /**
      * Serialize the reference to the `$ref` array format expected by the OpenAPI specification.
      *
-     * Returns a single-entry associative array whose key is the literal string `'$ref'` and
-     * whose value is the fully-qualified JSON Pointer, e.g. `#/components/schemas/MySchema`.
+     * Returns a single-entry associative array whose key is the literal string `'$ref'` and whose value is the
+     * fully-qualified JSON Pointer, e.g. `#/components/schemas/MySchema`.
      *
      * @return array<string, string>
      */
